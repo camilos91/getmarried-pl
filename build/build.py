@@ -205,8 +205,11 @@ def author_box(pg):
     m = pg['meta']
     if m.get('type') != 'post' or m['lang'] != 'pl':
         return ''
-    upd = f' · Aktualizacja: <time datetime="{m["date"]}">{e(m["date_label"])}</time>' if m.get('date') else ''
-    return (f'<p class="author-box">Tekst: <a href="/o-nas.html">Kamil, GetMarried</a> — kamerzysta ślubny, '
+    d, dl = (m['updated'], m['updated_label']) if m.get('updated') else (m.get('date'), m.get('date_label'))
+    upd = f' · Aktualizacja: <time datetime="{d}">{e(dl)}</time>' if d else ''
+    if m.get('author'):
+        return (f'<p class="author-box">Tekst: {e(m["author"])} · Redakcja: <a href="/o-nas.html">Kamil Dziarczykowski, GetMarried</a>{upd}</p>')
+    return (f'<p class="author-box">Tekst: <a href="/o-nas.html">Kamil Dziarczykowski, GetMarried</a> — kamerzysta ślubny, '
             f'filmujemy wesela w Warszawie, Grodzisku Mazowieckim i Łodzi{upd}</p>')
 
 
@@ -234,9 +237,9 @@ def schema(pg, crumbs):
         g.append({'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/', 'name': 'GetMarried', 'inLanguage': 'pl-PL'})
     if m.get('type') == 'post':
         g.append({'@type': 'BlogPosting', 'headline': m.get('h1'), 'description': m.get('description'),
-                  'datePublished': m.get('date'), 'inLanguage': 'pl-PL' if m['lang'] == 'pl' else 'en',
+                  'datePublished': m.get('date'), 'dateModified': m.get('updated') or m.get('date'), 'inLanguage': 'pl-PL' if m['lang'] == 'pl' else 'en',
                   'image': absimg(m.get('image')),
-                  'author': {'@type': 'Organization', 'name': 'GetMarried'}, 'publisher': {'@id': SITE + '/#business'},
+                  'author': {'@type': 'Person', 'name': m['author']} if m.get('author') else {'@type': 'Person', 'name': 'Kamil Dziarczykowski', 'url': SITE + '/o-nas.html'}, 'publisher': {'@id': SITE + '/#business'},
                   'mainEntityOfPage': canonical(url)})
     if m.get('type') == 'film' and m.get('video'):
         vid, src = m['video'], m.get('video_src', 'youtube')

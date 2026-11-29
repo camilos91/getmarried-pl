@@ -1,13 +1,19 @@
-# Raport adresów — stara strona → nowa strona
+# Raport adresów — stara strona → nowa strona (Cloudflare Pages)
 
-Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 starych adresów kończą się kodem 200 — brak 404.
+Sprawdzone na https://podglad.getmarried-pl.pages.dev (29.11.2026). 148 starych adresów: 121 × 200, 27 × 301 → 200. Brak 404.
 
 | Stary URL | Nowy URL | Kod |
 |---|---|---|
+| https://www.getmarried.pl/blog/fotobudka-na-wesele.html | https://www.getmarried.pl/blog/atrakcje-slubne-oraz-weselne.html | 301 → 200 |
+| https://www.getmarried.pl/blog/jak-dlugo-montujemy-film.html | https://www.getmarried.pl/blog/czy-jestesmy-widoczni.html | 301 → 200 |
+| https://www.getmarried.pl/blog/miedzynarodowy-film-slubny.html | https://www.getmarried.pl/blog/dwoch-kamerzystow.html | 301 → 200 |
+| https://www.getmarried.pl/blog/wideobudka-na-wesele.html | https://www.getmarried.pl/blog/slow-motion-film-slubny.html | 301 → 200 |
 | https://www.getmarried.pl/en/pricing_2017.html | https://www.getmarried.pl/en/pricing.html | 301 → 200 |
 | https://www.getmarried.pl/en/pricing_2024.html | https://www.getmarried.pl/en/pricing.html | 301 → 200 |
 | https://www.getmarried.pl/en/pricing_2026.html | https://www.getmarried.pl/en/pricing.html | 301 → 200 |
 | https://www.getmarried.pl/en/pricing_movie.html | https://www.getmarried.pl/en/pricing.html | 301 → 200 |
+| https://www.getmarried.pl/fotobudka.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
+| https://www.getmarried.pl/index.html | https://www.getmarried.pl/ | 301 → 200 |
 | https://www.getmarried.pl/oferta_2027.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
 | https://www.getmarried.pl/oferta_2028.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
 | https://www.getmarried.pl/oferta_film.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
@@ -23,6 +29,8 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/portfolio-2017.html | https://www.getmarried.pl/portfolio.html | 301 → 200 |
 | https://www.getmarried.pl/portfolio-2019.html | https://www.getmarried.pl/portfolio.html | 301 → 200 |
 | https://www.getmarried.pl/portfolio/slublowicz.html | https://www.getmarried.pl/portfolio/slub-lowicz.html | 301 → 200 |
+| https://www.getmarried.pl/wideobudka.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
+| https://www.getmarried.pl/wiola-tomek.html | https://www.getmarried.pl/ | 301 → 200 |
 | https://www.getmarried.pl/ | https://www.getmarried.pl/ | 200 |
 | https://www.getmarried.pl/404.html | https://www.getmarried.pl/404.html | 200 |
 | https://www.getmarried.pl/blog-kategorie.html | https://www.getmarried.pl/blog-kategorie.html | 200 |
@@ -36,9 +44,7 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/blog/dwoch-kamerzystow.html | https://www.getmarried.pl/blog/dwoch-kamerzystow.html | 200 |
 | https://www.getmarried.pl/blog/film-slubny-getmarried.html | https://www.getmarried.pl/blog/film-slubny-getmarried.html | 200 |
 | https://www.getmarried.pl/blog/filmowanie-kamerami-sportowymi.html | https://www.getmarried.pl/blog/filmowanie-kamerami-sportowymi.html | 200 |
-| https://www.getmarried.pl/blog/fotobudka-na-wesele.html | https://www.getmarried.pl/blog/fotobudka-na-wesele.html | 200 |
 | https://www.getmarried.pl/blog/fotograf-kamerzysta.html | https://www.getmarried.pl/blog/fotograf-kamerzysta.html | 200 |
-| https://www.getmarried.pl/blog/jak-dlugo-montujemy-film.html | https://www.getmarried.pl/blog/czy-jestesmy-widoczni.html | 301 → 200 |
 | https://www.getmarried.pl/blog/jak-nauczyc-sie-pierwszego-tanca-weselnego.html | https://www.getmarried.pl/blog/jak-nauczyc-sie-pierwszego-tanca-weselnego.html | 200 |
 | https://www.getmarried.pl/blog/jak-pracuje-fotograf.html | https://www.getmarried.pl/blog/jak-pracuje-fotograf.html | 200 |
 | https://www.getmarried.pl/blog/jak-przygotowac-sie-do-filmu.html | https://www.getmarried.pl/blog/jak-przygotowac-sie-do-filmu.html | 200 |
@@ -59,7 +65,6 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/blog/kategorie/slub.html | https://www.getmarried.pl/blog/kategorie/slub.html | 200 |
 | https://www.getmarried.pl/blog/kategorie/wesele.html | https://www.getmarried.pl/blog/kategorie/wesele.html | 200 |
 | https://www.getmarried.pl/blog/lasery-na-weselu.html | https://www.getmarried.pl/blog/lasery-na-weselu.html | 200 |
-| https://www.getmarried.pl/blog/miedzynarodowy-film-slubny.html | https://www.getmarried.pl/blog/dwoch-kamerzystow.html | 301 → 200 |
 | https://www.getmarried.pl/blog/montaz-filmow-slubnych.html | https://www.getmarried.pl/blog/montaz-filmow-slubnych.html | 200 |
 | https://www.getmarried.pl/blog/na-co-zwracac-uwage.html | https://www.getmarried.pl/blog/na-co-zwracac-uwage.html | 200 |
 | https://www.getmarried.pl/blog/nagrywanie-wesela-dronem.html | https://www.getmarried.pl/blog/nagrywanie-wesela-dronem.html | 200 |
@@ -80,7 +85,6 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/blog/surowka-z-filmu.html | https://www.getmarried.pl/blog/surowka-z-filmu.html | 200 |
 | https://www.getmarried.pl/blog/tajemnice-makijazu-slubnego.html | https://www.getmarried.pl/blog/tajemnice-makijazu-slubnego.html | 200 |
 | https://www.getmarried.pl/blog/vlog-slubny.html | https://www.getmarried.pl/blog/vlog-slubny.html | 200 |
-| https://www.getmarried.pl/blog/wideobudka-na-wesele.html | https://www.getmarried.pl/blog/wideobudka-na-wesele.html | 200 |
 | https://www.getmarried.pl/blog/wideofilmowanie-lustrzanka-kamera.html | https://www.getmarried.pl/blog/wideofilmowanie-lustrzanka-kamera.html | 200 |
 | https://www.getmarried.pl/blog/wspolna-droga-do-filmu.html | https://www.getmarried.pl/blog/wspolna-droga-do-filmu.html | 200 |
 | https://www.getmarried.pl/blog/wystroj-sali-weselnej.html | https://www.getmarried.pl/blog/wystroj-sali-weselnej.html | 200 |
@@ -101,10 +105,8 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/en/portfolio/wedding-ziubakowa-karczma.html | https://www.getmarried.pl/en/portfolio/wedding-ziubakowa-karczma.html | 200 |
 | https://www.getmarried.pl/en/portfolio/wedding-zlotopolska-dolina.html | https://www.getmarried.pl/en/portfolio/wedding-zlotopolska-dolina.html | 200 |
 | https://www.getmarried.pl/en/pricing.html | https://www.getmarried.pl/en/pricing.html | 200 |
-| https://www.getmarried.pl/fotobudka.html | https://www.getmarried.pl/fotobudka.html | 200 |
 | https://www.getmarried.pl/fotograf.html | https://www.getmarried.pl/fotograf.html | 200 |
 | https://www.getmarried.pl/google6a795ad066f5cb8b.html | https://www.getmarried.pl/google6a795ad066f5cb8b.html | 200 |
-| https://www.getmarried.pl/index.html | https://www.getmarried.pl/index.html | 200 |
 | https://www.getmarried.pl/oferta.html | https://www.getmarried.pl/oferta.html | 200 |
 | https://www.getmarried.pl/portfolio-vlog.html | https://www.getmarried.pl/portfolio-vlog.html | 200 |
 | https://www.getmarried.pl/portfolio.html | https://www.getmarried.pl/portfolio.html | 200 |
@@ -150,5 +152,3 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/portfolio/wesele-zlotopolska-dolina.html | https://www.getmarried.pl/portfolio/wesele-zlotopolska-dolina.html | 200 |
 | https://www.getmarried.pl/portfolio/wesele-zlotopolska.html | https://www.getmarried.pl/portfolio/wesele-zlotopolska.html | 200 |
 | https://www.getmarried.pl/portfolio/wesele-zyrardow.html | https://www.getmarried.pl/portfolio/wesele-zyrardow.html | 200 |
-| https://www.getmarried.pl/wideobudka.html | https://www.getmarried.pl/wideobudka.html | 200 |
-| https://www.getmarried.pl/wiola-tomek.html | https://www.getmarried.pl/wiola-tomek.html | 200 |

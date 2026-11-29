@@ -91,7 +91,7 @@ Sprawdzone na https://podglad.getmarried-pl.pages.dev (29.11.2026). 148 starych 
 | https://www.getmarried.pl/blog/zareczyny-w-lodzi.html | https://www.getmarried.pl/blog/zareczyny-w-lodzi.html | 200 |
 | https://www.getmarried.pl/blog/zareczyny-w-warszawie.html | https://www.getmarried.pl/blog/zareczyny-w-warszawie.html | 200 |
 | https://www.getmarried.pl/contact.html | https://www.getmarried.pl/contact.html | 200 |
-| https://www.getmarried.pl/dodatkowa_galeria.html | https://www.getmarried.pl/portfolio.html | 301 → 200 |
+| https://www.getmarried.pl/dodatkowa_galeria.html | https://www.getmarried.pl/fotograf.html | 301 → 200 |
 | https://www.getmarried.pl/en/blog.html | https://www.getmarried.pl/en/blog.html | 200 |
 | https://www.getmarried.pl/en/blog/frequently-asked-questions.html | https://www.getmarried.pl/en/blog/frequently-asked-questions.html | 200 |
 | https://www.getmarried.pl/en/blog/wedding-movie-getmarried.html | https://www.getmarried.pl/en/blog/wedding-movie-getmarried.html | 200 |
@@ -105,7 +105,7 @@ Sprawdzone na https://podglad.getmarried-pl.pages.dev (29.11.2026). 148 starych 
 | https://www.getmarried.pl/en/portfolio/wedding-ziubakowa-karczma.html | https://www.getmarried.pl/en/portfolio/wedding-ziubakowa-karczma.html | 200 |
 | https://www.getmarried.pl/en/portfolio/wedding-zlotopolska-dolina.html | https://www.getmarried.pl/en/portfolio/wedding-zlotopolska-dolina.html | 200 |
 | https://www.getmarried.pl/en/pricing.html | https://www.getmarried.pl/en/pricing.html | 200 |
-| https://www.getmarried.pl/fotograf.html | https://www.getmarried.pl/oferta.html | 301 → 200 |
+| https://www.getmarried.pl/fotograf.html | https://www.getmarried.pl/fotograf.html | 200 |
 | https://www.getmarried.pl/google6a795ad066f5cb8b.html | https://www.getmarried.pl/google6a795ad066f5cb8b.html | 200 |
 | https://www.getmarried.pl/oferta.html | https://www.getmarried.pl/oferta.html | 200 |
 | https://www.getmarried.pl/portfolio-vlog.html | https://www.getmarried.pl/portfolio-vlog.html | 200 |

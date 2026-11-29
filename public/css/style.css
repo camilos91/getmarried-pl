@@ -35,6 +35,8 @@ em{font-style:italic}
 .rule{border-top:1px solid var(--line)}
 
 /* header */
+html{scroll-padding-top:128px}
+@media (max-width:760px){html{scroll-padding-top:96px}}
 .hdr{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
 .hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;max-width:none}
 .logo img{height:40px;width:auto}

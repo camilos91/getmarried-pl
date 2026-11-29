@@ -13,6 +13,7 @@ CONTENT, STATIC, OUT = ROOT / 'content', ROOT / 'static', ROOT / 'public'
 SITE = 'https://www.getmarried.pl'
 TODAY = datetime.date.today().isoformat()
 
+GBP = 'https://www.google.com/maps?cid=10672871878624821862'  # wizytówka Google (Profil Firmy)
 PHONE, PHONE_HREF, EMAIL = '794 789 949', '+48794789949', 'getmarriedpl@gmail.com'
 SOCIAL = [
     ('Facebook', 'https://www.facebook.com/getmarriedvideo',
@@ -46,6 +47,23 @@ FOOTER_LINKS_PL = [('Oferta i pakiety', '/oferta.html'), ('Kamerzysta Warszawa',
                    ('Blog', '/blog.html'), ('O nas', '/o-nas.html'), ('Kontakt', '/contact.html')]
 FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'),
                    ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Contact', '/en/contact.html')]
+
+GA4 = """<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'denied', wait_for_update: 500
+  });
+  try { if (localStorage.getItem('gm_consent') === 'granted') {
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+  } } catch(e) {}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GYZ2ZGMRHE"></script>
+<script>
+  gtag('js', new Date());
+  gtag('config', 'G-GYZ2ZGMRHE');
+</script>"""
 
 e = lambda s: html.escape(s or '', quote=True)
 absimg = lambda u: u if (u or '').startswith('http') else (SITE + u if u else None)
@@ -86,7 +104,7 @@ def post_item(pg):
 
 def expand(body, pages, me):
     lang = me['meta']['lang']
-    films = sorted([p for p in pages.values() if p['meta'].get('type') == 'film' and p['meta']['lang'] == lang],
+    films = sorted([p for p in pages.values() if p['meta'].get('type') == 'film' and p['meta']['lang'] == lang and not p['meta'].get('noindex') and p['meta'].get('image')],
                    key=lambda p: (p['meta'].get('order', 999), p['url']))
     posts = sorted([p for p in pages.values() if p['meta'].get('type') == 'post' and p['meta']['lang'] == lang],
                    key=lambda p: p['meta'].get('date', ''), reverse=True)
@@ -123,7 +141,8 @@ def business():
         'areaServed': [{'@type': 'City', 'name': 'Warszawa'}, {'@type': 'City', 'name': 'Łódź'},
                        {'@type': 'AdministrativeArea', 'name': 'województwo mazowieckie'}, {'@type': 'Country', 'name': 'Polska'}],
         'knowsAbout': ['film ślubny', 'teledysk ślubny', 'reportaż ślubny', 'filmowanie wesel', 'nagrania dronem'],
-        'sameAs': [s[1] for s in SOCIAL],
+        'sameAs': [s[1] for s in SOCIAL] + [GBP],
+        'hasMap': GBP,
     }
 
 
@@ -194,7 +213,7 @@ def footer(lang):
             f'<p>{about}</p><p><a href="tel:{PHONE_HREF}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'
             f'<nav aria-label="{"Na skróty" if lang == "pl" else "Links"}"><h2>{"Na skróty" if lang == "pl" else "Links"}</h2><ul>{li}</ul></nav>'
             f'<div><h2>Social media</h2><div class="social">{soc}</div></div>'
-            f'<p class="copy">© GetMarried · {T[lang]["rights"]}</p></div></footer>')
+            f'<p class="copy">© GetMarried · {T[lang]["rights"]} · <a href="/polityka-prywatnosci.html">{"Polityka prywatności" if lang == "pl" else "Privacy policy"}</a> · <button type="button" class="cc-open">{"Ustawienia cookies" if lang == "pl" else "Cookie settings"}</button></p></div></footer>')
 
 
 def crumbs_for(pg):
@@ -234,21 +253,19 @@ def render(pg, pages):
     if url == '/en/home.html':
         alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
     robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-image-preview:large'
-    verify = ''
-    if url == '/index.html':
-        verify = ('<meta name="google-site-verification" content="BA_5hWMjb4tHfZ-_63aeK04J0qGD4gUQxEIYGmy6Fhk">'
-                  '<meta name="google-site-verification" content="TvO72Nnadt_kZRCa3j6YEiSxq-dpAfiz7NuCvnTOpuo">')
     preload = f'<link rel="preload" as="image" href="{m["preload"]}" fetchpriority="high">' if m.get('preload') else ''
     head = f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="BA_5hWMjb4tHfZ-_63aeK04J0qGD4gUQxEIYGmy6Fhk">
+{GA4}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical(url)}">
-{alt_links}{verify}
+{alt_links}
 <meta property="og:type" content="{"article" if m.get("type") == "post" else "website"}">
 <meta property="og:locale" content="{"pl_PL" if lang == "pl" else "en_GB"}">
 <meta property="og:site_name" content="GetMarried">
@@ -270,11 +287,24 @@ def render(pg, pages):
 {body}
 </main>
 {footer(lang)}
+{banner(lang)}
 <script src="/js/site.js" defer></script>
 </body>
 </html>
 '''
     return head
+
+
+def banner(lang):
+    if lang == 'en':
+        t, txt, pol, ok, no = ('Cookies', 'We use Google Analytics cookies to understand how visitors use this site. You can change your choice at any time.',
+                               '<a href="/polityka-prywatnosci.html">Privacy policy</a>', 'Accept', 'Decline')
+    else:
+        t, txt, pol, ok, no = ('Pliki cookies', 'Używamy plików cookies Google Analytics, żeby wiedzieć, jak korzystacie ze strony. Wybór możecie zmienić w każdej chwili.',
+                               '<a href="/polityka-prywatnosci.html">Polityka prywatności</a>', 'Akceptuję', 'Odrzucam')
+    return (f'<div class="cc" id="cc" role="dialog" aria-labelledby="cc-t" hidden><p class="cc-t" id="cc-t">{t}</p>'
+            f'<p>{txt} {pol}.</p><div class="cc-b"><button type="button" class="btn" data-cc="granted">{ok}</button>'
+            f'<button type="button" class="btn" data-cc="denied">{no}</button></div></div>')
 
 
 def cta_block(lang):

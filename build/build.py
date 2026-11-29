@@ -114,7 +114,8 @@ def expand(body, pages, me):
             sel = [p for p in posts if not arg or arg in p['meta'].get('cats', [])]
             return '<ul class="postlist">' + ''.join(post_item(p) for p in sel) + '</ul>'
         if tag == 'LATEST':
-            p = posts[0]
+            p = pages.get(arg) if arg else None      # {{LATEST:/blog/x.html}} — wybrany wpis jako okładka
+            p = p or posts[0]
             m2 = p['meta']
             return (f'<div class="split"><img src="{e(m2.get("image"))}" alt="{e(m2.get("alt") or m2.get("h1"))}" loading="lazy" width="800" height="500">'
                     f'<div><span class="label">Z bloga</span><h3 style="font-size:clamp(28px,3vw,36px);font-weight:400">{e(m2.get("h1"))}</h3>'

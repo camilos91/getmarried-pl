@@ -1,11 +1,15 @@
 // GetMarried — formularz kontaktowy (Cloudflare Pages Function, POST /api/kontakt).
-// Antyspam: Cloudflare Turnstile + pole honeypot. Wysyłka: Resend (DNS domeny zostaje w cal.pl).
+// Antyspam: Cloudflare Turnstile + pole honeypot.
+// Wysyłka: Cloudflare Email Service (REST API) — darmowa dla zweryfikowanych adresów docelowych
+// (Email Routing → Destination addresses). Zapasowo: Resend, jeśli ustawiono RESEND_API_KEY zamiast CF_EMAIL_TOKEN.
 //
 // Zmienne środowiskowe (Settings → Variables and Secrets):
 //   TURNSTILE_SECRET  (sekret)   klucz tajny widżetu Turnstile
-//   RESEND_API_KEY    (sekret)   klucz API Resend
-//   CONTACT_TO        (zmienna)  adres odbiorcy, np. getmarriedpl@gmail.com
-//   CONTACT_FROM      (zmienna)  nadawca z domeny zweryfikowanej w Resend, np. "GetMarried <formularz@getmarried.pl>"
+//   CF_EMAIL_TOKEN    (sekret)   token API Cloudflare z uprawnieniem do wysyłki e-maili (Email Sending)
+//   CF_ACCOUNT_ID     (zmienna)  ID konta Cloudflare
+//   RESEND_API_KEY    (sekret)   opcjonalnie, zamiast CF_EMAIL_TOKEN
+//   CONTACT_TO        (zmienna)  adres odbiorcy (zweryfikowany w Email Routing), np. getmarriedpl@gmail.com
+//   CONTACT_FROM      (zmienna)  nadawca z domeny getmarried.pl, np. formularz@getmarried.pl
 
 const PACKAGES = ['', 'Kameralny', 'Klasyczny', 'Filmowy', 'Kinowy'];
 const LIMITS = { imiona: 100, data: 60, email: 160, telefon: 30, miejsce: 200, pakiet: 20, wiadomosc: 3000 };
@@ -67,8 +71,9 @@ export async function onRequestPost({ request, env }) {
   const errors = validate(f);
   if (errors.length) return reply(request, false, errors.join(' '), 422);
 
-  if (!env.TURNSTILE_SECRET || !env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
-    console.error('Brak konfiguracji formularza: TURNSTILE_SECRET / RESEND_API_KEY / CONTACT_TO / CONTACT_FROM');
+  const useCloudflare = Boolean(env.CF_EMAIL_TOKEN && env.CF_ACCOUNT_ID);
+  if (!env.TURNSTILE_SECRET || !(useCloudflare || env.RESEND_API_KEY) || !env.CONTACT_TO || !env.CONTACT_FROM) {
+    console.error('Brak konfiguracji formularza: TURNSTILE_SECRET / CF_EMAIL_TOKEN+CF_ACCOUNT_ID (lub RESEND_API_KEY) / CONTACT_TO / CONTACT_FROM');
     return reply(request, false, 'Formularz jest chwilowo niedostępny.', 500);
   }
 
@@ -88,19 +93,30 @@ export async function onRequestPost({ request, env }) {
     `— wysłano z ${new URL(request.url).host}${new URL(request.headers.get('referer') || request.url).pathname}`,
   ].join('\n');
 
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.CONTACT_FROM,
-      to: env.CONTACT_TO.split(',').map((s) => s.trim()).filter(Boolean),
-      reply_to: f.email,
-      subject: `Zapytanie o termin: ${f.data} — ${f.imiona}`,
-      text,
-    }),
-  });
+  const to = env.CONTACT_TO.split(',').map((s) => s.trim()).filter(Boolean);
+  const subject = `Zapytanie o termin: ${f.data} — ${f.imiona}`;
+  let r;
+  if (useCloudflare) {
+    r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.CF_EMAIL_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: env.CONTACT_FROM,
+        to: to.length === 1 ? to[0] : to,
+        subject,
+        text,
+        headers: { 'Reply-To': f.email },
+      }),
+    });
+  } else {
+    r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.CONTACT_FROM, to, reply_to: f.email, subject, text }),
+    });
+  }
   if (!r.ok) {
-    console.error('Resend error', r.status, await r.text());
+    console.error(useCloudflare ? 'Cloudflare Email error' : 'Resend error', r.status, await r.text());
     return reply(request, false, 'Nie udało się wysłać wiadomości. Spróbujcie za chwilę.', 502);
   }
   return reply(request, true, 'Dziękujemy! Wiadomość dotarła — odpowiemy najszybciej, jak to możliwe.');

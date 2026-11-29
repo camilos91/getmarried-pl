@@ -16,7 +16,7 @@ TODAY = datetime.date.today().isoformat()
 
 GBP = 'https://www.google.com/maps?cid=10672871878624821862'  # wizytówka Google (Profil Firmy)
 # Klucz publiczny widżetu Cloudflare Turnstile. Domyślnie testowy (zawsze przechodzi) — podmień na klucz z panelu Cloudflare.
-TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '1x00000000000000000000AA')
+TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '0x4AAAAAAGYjb-dZsU_E-zyC')
 PHONE, PHONE_HREF, EMAIL = '794 789 949', '+48794789949', 'getmarriedpl@gmail.com'
 SOCIAL = [
     ('Facebook', 'https://www.facebook.com/getmarriedvideo',

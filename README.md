@@ -30,18 +30,27 @@ Nowy wpis na blogu: skopiuj istniejący plik z `content/blog/`, zmień metadane 
 
 ## Formularz (`functions/api/kontakt.js`)
 
-Formularz wysyła POST na `/api/kontakt` (z JS — fetch bez przeładowania i komunikat pod formularzem; bez JS — zwykły POST i przekierowanie na `/dziekujemy.html`). Antyspam: Cloudflare Turnstile + ukryte pole `bot-field`. Pola są walidowane na serwerze. E-mail wysyła Resend (DNS domeny zostaje w cal.pl, poczta na `mail.getmarried.pl` nietknięta).
+Formularz wysyła POST na `/api/kontakt` (z JS — fetch bez przeładowania i komunikat pod formularzem; bez JS — zwykły POST i przekierowanie na `/dziekujemy.html`). Antyspam: Cloudflare Turnstile + ukryte pole `bot-field`. Pola są walidowane na serwerze. E-mail wysyła **Cloudflare Email Service** przez REST API (Pages Functions nie obsługują bindingu `send_email`). Wysyłka na zweryfikowane adresy docelowe jest darmowa na każdym planie.
 
-Ustawienia w Cloudflare (Pages → getmarried-pl → Settings → Variables and Secrets, dla Production i Preview):
+Wymagania po stronie Cloudflare (strefa `getmarried.pl` w Cloudflare, DNS już nie w cal.pl; poczty w domenie nie używamy):
+
+1. Email → Email Routing dla `getmarried.pl` włączony (Cloudflare dodaje swoje rekordy MX/SPF).
+2. Email Routing → Destination addresses: `getmarriedpl@gmail.com` zweryfikowany (link z maila).
+3. Token API (My Profile → API Tokens) z uprawnieniem do wysyłki e-maili (Email Sending) dla tego konta.
+
+Zmienne (Pages → getmarried-pl → Settings → Variables and Secrets, dla Production i Preview):
 
 | Nazwa | Typ | Wartość |
 |---|---|---|
-| `TURNSTILE_SECRET` | Secret | klucz tajny widżetu Turnstile |
-| `RESEND_API_KEY` | Secret | klucz API z Resend |
-| `CONTACT_TO` | Variable | `getmarriedpl@gmail.com` (kilka adresów: po przecinku) |
-| `CONTACT_FROM` | Variable | np. `GetMarried <formularz@getmarried.pl>` — domena zweryfikowana w Resend |
+| `TURNSTILE_SECRET` | Secret | klucz tajny widżetu Turnstile „getmarried.pl formularz” |
+| `CF_EMAIL_TOKEN` | Secret | token API Cloudflare (Email Sending) |
+| `CF_ACCOUNT_ID` | Variable | ID konta Cloudflare |
+| `CONTACT_TO` | Variable | `getmarriedpl@gmail.com` (kilka adresów: po przecinku, każdy zweryfikowany) |
+| `CONTACT_FROM` | Variable | `formularz@getmarried.pl` |
 
-Klucz publiczny Turnstile jest w `build/build.py` (`TURNSTILE_SITEKEY`, domyślnie testowy) — po założeniu widżetu wpisz prawdziwy i przebuduj.
+Zapasowo działa Resend: zamiast `CF_EMAIL_TOKEN`/`CF_ACCOUNT_ID` ustaw `RESEND_API_KEY` (domena zweryfikowana w Resend).
+
+Klucz publiczny Turnstile jest w `build/build.py` (`TURNSTILE_SITEKEY`). Widżet „getmarried.pl formularz” (tryb Managed) obejmuje `www.getmarried.pl`, `getmarried-pl.pages.dev` i `podglad.getmarried-pl.pages.dev`.
 
 ## Zasady
 

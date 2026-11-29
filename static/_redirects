@@ -1,0 +1,31 @@
+# Stare warianty oferty i cenników -> jedna strona oferty (bez cen)
+/oferta_2027.html    /oferta.html    301
+/oferta_2028.html    /oferta.html    301
+/oferta_film.html    /oferta.html    301
+/oferta_full.html    /oferta.html    301
+/oferta_krotka.html  /oferta.html    301
+/oferta_pelna.html   /oferta.html    301
+/oferta_promo.html   /oferta.html    301
+/oferta_short.html   /oferta.html    301
+/oferta_video.html   /oferta.html    301
+/oferta-full.odt     /oferta.html    301
+/en/pricing_2017.html  /en/pricing.html  301
+/en/pricing_2024.html  /en/pricing.html  301
+/en/pricing_2026.html  /en/pricing.html  301
+/en/pricing_movie.html /en/pricing.html  301
+/en/photo_2019.pdf     /en/pricing.html  301
+# Archiwa portfolio wg lat -> jedno portfolio
+/portfolio-2013.html  /portfolio.html  301
+/portfolio-2015.html  /portfolio.html  301
+/portfolio-2016.html  /portfolio.html  301
+/portfolio-2017.html  /portfolio.html  301
+/portfolio-2019.html  /portfolio.html  301
+/portfolio/slublowicz.html  /portfolio/slub-lowicz.html  301
+# Stare skrypty i pliki serwera
+/kontakt.php        /contact.html  301
+/potwierdzenie.php  /contact.html  301
+/phpinfo.php        /              301
+/403.shtml          /              301
+/404.shtml          /              301
+/en                 /en/home.html  301
+/en/                /en/home.html  301

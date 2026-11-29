@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""GetMarried.pl — generator strony statycznej.
+
+Treści leżą w content/ (fragmenty HTML z metadanymi w pierwszej linii),
+zasoby w static/. Wynik trafia do public/ (katalog publikowany przez Netlify).
+Uruchomienie:  python3 build/build.py
+"""
+import html, json, os, re, shutil, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT, STATIC, OUT = ROOT / 'content', ROOT / 'static', ROOT / 'public'
+SITE = 'https://www.getmarried.pl'
+TODAY = datetime.date.today().isoformat()
+
+PHONE, PHONE_HREF, EMAIL = '794 789 949', '+48794789949', 'getmarriedpl@gmail.com'
+SOCIAL = [
+    ('Facebook', 'https://www.facebook.com/getmarriedvideo',
+     '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3h2v9h3v-9h2.5l.5-3h-3V7a1 1 0 0 1 1-1h2z"/>'),
+    ('YouTube', 'https://www.youtube.com/user/getmarriedvideo',
+     '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>'),
+    ('Instagram', 'https://instagram.com/getmarried_video/',
+     '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/>'),
+    ('Vimeo', 'https://vimeo.com/user10551096',
+     '<path d="M3 8.5l1 1.2s1.8-1.4 2.4-.7c.6.7 2.6 8.6 3.3 10 .6 1.3 2.3 1.1 3.9-.4 2.4-2.3 6.8-7.6 7.3-11.3.4-3-2-3.6-4.2-2.1-1 .7-1.6 1.7-1.9 2.7 1.4-.9 2.9-.6 2.4 1.2-.5 1.9-2.3 4.4-3.1 4.4-.9 0-1.4-5.2-2.3-7.4C9.3 4.3 7.3 5.8 3 8.5z"/>'),
+    ('Pinterest', 'https://www.pinterest.com/getmarriedvideo/',
+     '<circle cx="12" cy="12" r="9"/><path d="M10.5 20l1.8-7.5M10.8 12.5c-.5-1.6.2-4 2.4-4 2.6 0 2.9 3 1.9 4.8-.9 1.6-2.5 1.6-3.2.9"/>'),
+]
+PLAY = '<svg aria-hidden="true" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="none" stroke="#fff" stroke-width="1.2"/></svg>'
+
+T = {
+    'pl': dict(nav=[('Oferta', '/oferta.html'), ('Portfolio', '/portfolio.html'), ('Blog', '/blog.html'), ('Kontakt', '/contact.html')],
+               cta='Sprawdź termin', cta_href='/contact.html#formularz', home='Strona główna', menu='Menu',
+               skip='Przejdź do treści', lang_sw=('EN', '/en/home.html'), blog='Blog', portfolio='Portfolio',
+               rights='Kamerzysta na wesele · film ślubny · reportaż ślubny · Warszawa i Łódź'),
+    'en': dict(nav=[('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'), ('Contact', '/en/contact.html')],
+               cta='Check availability', cta_href='/en/contact.html', home='Home', menu='Menu',
+               skip='Skip to content', lang_sw=('PL', '/'), blog='Blog', portfolio='Portfolio',
+               rights='Wedding videographer in Poland · Warsaw and Łódź'),
+}
+
+FOOTER_LINKS_PL = [('Oferta i pakiety', '/oferta.html'), ('Kamerzysta Warszawa', '/kamerzysta-warszawa.html'),
+                   ('Kamerzysta Łódź', '/kamerzysta-lodz.html'), ('Portfolio', '/portfolio.html'),
+                   ('Fotobudka na wesele', '/fotobudka.html'), ('Wideobudka', '/wideobudka.html'),
+                   ('Fotograf na wesele', '/fotograf.html'), ('Najczęstsze pytania', '/blog/najczesciej-zadawane-pytania.html'),
+                   ('Blog', '/blog.html'), ('O nas', '/o-nas.html'), ('Kontakt', '/contact.html')]
+FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'),
+                   ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Contact', '/en/contact.html')]
+
+e = lambda s: html.escape(s or '', quote=True)
+absimg = lambda u: u if (u or '').startswith('http') else (SITE + u if u else None)
+
+
+# ---------- content ----------
+def load():
+    pages = {}
+    for p in sorted(CONTENT.rglob('*.html')):
+        raw = p.read_text(encoding='utf-8')
+        m = re.match(r'<!--(\{.*?\})-->\n?', raw, re.S)
+        meta = json.loads(m.group(1)) if m else {}
+        body = raw[m.end():] if m else raw
+        url = '/' + p.relative_to(CONTENT).as_posix()
+        meta.setdefault('lang', 'en' if url.startswith('/en/') else 'pl')
+        pages[url] = dict(meta=meta, body=body, url=url)
+    return pages
+
+
+def canonical(url):
+    return SITE + ('/' if url == '/index.html' else url)
+
+
+def film_card(pg, lang='pl', level='h3'):
+    m = pg['meta']
+    names = e(m.get('names') or m.get('h1') or m['title'])
+    sub = e(m.get('place') or m.get('kind') or '')
+    return (f'<a class="film" href="{pg["url"]}"><div class="ph"><img src="{e(m.get("image",""))}" alt="{e(m.get("alt") or m.get("h1"))}" '
+            f'loading="lazy" decoding="async" width="640" height="360"><span class="play">{PLAY}</span></div>'
+            f'<{level} class="names">{names}</{level}><p class="meta">{sub}</p></a>')
+
+
+def post_item(pg):
+    m = pg['meta']
+    return (f'<li><a href="{pg["url"]}"><span class="meta">{e(m.get("date_label",""))}</span>'
+            f'<span class="t">{e(m.get("h1") or m["title"])}</span></a></li>')
+
+
+def expand(body, pages, me):
+    lang = me['meta']['lang']
+    films = sorted([p for p in pages.values() if p['meta'].get('type') == 'film' and p['meta']['lang'] == lang],
+                   key=lambda p: (p['meta'].get('order', 999), p['url']))
+    posts = sorted([p for p in pages.values() if p['meta'].get('type') == 'post' and p['meta']['lang'] == lang],
+                   key=lambda p: p['meta'].get('date', ''), reverse=True)
+
+    def rep(m):
+        tag, arg = m.group(1), m.group(2)
+        if tag == 'FILMS':
+            sel = films
+            if arg:
+                want = arg.split(',')
+                sel = [pages[u] for u in want if u in pages]
+            return '<div class="films">' + ''.join(film_card(p, lang) for p in sel) + '</div>'
+        if tag == 'POSTS':
+            sel = [p for p in posts if not arg or arg in p['meta'].get('cats', [])]
+            return '<ul class="postlist">' + ''.join(post_item(p) for p in sel) + '</ul>'
+        if tag == 'LATEST':
+            p = posts[0]
+            m2 = p['meta']
+            return (f'<div class="split"><img src="{e(m2.get("image"))}" alt="{e(m2.get("alt") or m2.get("h1"))}" loading="lazy" width="800" height="500">'
+                    f'<div><span class="label">Z bloga</span><h3 style="font-size:clamp(28px,3vw,36px);font-weight:400">{e(m2.get("h1"))}</h3>'
+                    f'<p>{e(m2.get("description"))}</p><a class="link" href="{p["url"]}">Czytaj wpis</a></div></div>')
+        return m.group(0)
+    return re.sub(r'\{\{(FILMS|POSTS|LATEST)(?::([^}]*))?\}\}', rep, body)
+
+
+# ---------- schema ----------
+def business():
+    return {
+        '@type': 'LocalBusiness', '@id': SITE + '/#business', 'name': 'GetMarried — film ślubny',
+        'alternateName': 'GetMarried Video', 'url': SITE + '/', 'logo': SITE + '/images/logo.png',
+        'image': SITE + '/images/hero-pastelove.jpg', 'telephone': PHONE_HREF, 'email': EMAIL,
+        'description': 'Kamerzysta na wesele: film ślubny, teledysk ślubny i reportaż ślubny w 4K. Warszawa, Łódź i cała Polska.',
+        'address': {'@type': 'PostalAddress', 'addressLocality': 'Milanówek', 'addressRegion': 'mazowieckie', 'addressCountry': 'PL'},
+        'areaServed': [{'@type': 'City', 'name': 'Warszawa'}, {'@type': 'City', 'name': 'Łódź'},
+                       {'@type': 'AdministrativeArea', 'name': 'województwo mazowieckie'}, {'@type': 'Country', 'name': 'Polska'}],
+        'knowsAbout': ['film ślubny', 'teledysk ślubny', 'reportaż ślubny', 'filmowanie wesel', 'nagrania dronem'],
+        'sameAs': [s[1] for s in SOCIAL],
+    }
+
+
+def schema(pg, crumbs):
+    m, url = pg['meta'], pg['url']
+    g = []
+    if url in ('/index.html', '/en/home.html'):
+        g.append(business())
+        g.append({'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/', 'name': 'GetMarried', 'inLanguage': 'pl-PL'})
+    if m.get('type') == 'post':
+        g.append({'@type': 'BlogPosting', 'headline': m.get('h1'), 'description': m.get('description'),
+                  'datePublished': m.get('date'), 'inLanguage': 'pl-PL' if m['lang'] == 'pl' else 'en',
+                  'image': absimg(m.get('image')),
+                  'author': {'@type': 'Organization', 'name': 'GetMarried'}, 'publisher': {'@id': SITE + '/#business'},
+                  'mainEntityOfPage': canonical(url)})
+    if m.get('type') == 'film' and m.get('video'):
+        vid, src = m['video'], m.get('video_src', 'youtube')
+        g.append({'@type': 'VideoObject', 'name': m.get('h1'), 'description': m.get('description'),
+                  'thumbnailUrl': absimg(m.get('image')),
+                  'embedUrl': f'https://www.youtube.com/embed/{vid}' if src == 'youtube' else f'https://player.vimeo.com/video/{vid}',
+                  'publisher': {'@id': SITE + '/#business'}})
+    if m.get('faq'):
+        g.append({'@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in m['faq']]})
+    if m.get('service'):
+        g.append({'@type': 'Service', 'name': m['service'], 'provider': {'@id': SITE + '/#business'},
+                  'areaServed': m.get('area', 'Polska'), 'serviceType': 'Filmowanie ślubów i wesel'})
+    if len(crumbs) > 1:
+        g.append({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + (h if h != '/index.html' else '/')}
+            for i, (n, h) in enumerate(crumbs)]})
+    if not g:
+        return ''
+    def clean(o):
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items() if v is not None}
+        if isinstance(o, list):
+            return [clean(v) for v in o]
+        return o
+    return ('<script type="application/ld+json">' +
+            json.dumps({'@context': 'https://schema.org', '@graph': clean(g)}, ensure_ascii=False) + '</script>')
+
+
+# ---------- layout ----------
+def header(lang, url):
+    t = T[lang]
+    items = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if url == h else ""}>{n}</a></li>' for n, h in t['nav'])
+    cur = 'PL' if lang == 'pl' else 'EN'
+    other, other_href = t['lang_sw']
+    langsw = (f'<li class="lang"><span aria-current="true">{cur}</span> <span aria-hidden="true">/</span> '
+              f'<a href="{other_href}" hreflang="{other.lower()}" lang="{other.lower()}">{other}</a></li>')
+    home = '/' if lang == 'pl' else '/en/home.html'
+    return (f'<a class="skip" href="#tresc">{t["skip"]}</a>'
+            f'<header class="hdr"><div class="wrap"><a class="logo" href="{home}" aria-label="GetMarried — {t["home"]}">'
+            f'<img src="/images/logo.png" alt="GetMarried" width="183" height="44"></a>'
+            f'<div class="hdr-cta"><nav class="nav" aria-label="Menu"><ul>{items}{langsw}</ul></nav>'
+            f'<a class="btn" href="{t["cta_href"]}">{t["cta"]}</a>'
+            f'<button class="burger" type="button" aria-expanded="false" aria-label="{t["menu"]}"><span></span></button></div></div></header>')
+
+
+def footer(lang):
+    links = FOOTER_LINKS_PL if lang == 'pl' else FOOTER_LINKS_EN
+    soc = ''.join(f'<a href="{h}" aria-label="{n}" rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24">{p}</svg></a>' for n, h, p in SOCIAL)
+    li = ''.join(f'<li><a href="{h}">{n}</a></li>' for n, h in links)
+    about = ('GetMarried — studio filmowe. Filmy ślubne, teledyski i reportaże ślubne w Warszawie, Łodzi i całej Polsce. Siedziba: Milanówek k. Warszawy.'
+             if lang == 'pl' else 'GetMarried — wedding film studio based near Warsaw, Poland.')
+    return (f'<footer class="ftr"><div class="wrap"><div><img src="/images/logo.png" alt="GetMarried" width="150" height="36" loading="lazy" style="height:36px;width:auto;margin-bottom:18px">'
+            f'<p>{about}</p><p><a href="tel:{PHONE_HREF}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'
+            f'<nav aria-label="{"Na skróty" if lang == "pl" else "Links"}"><h2>{"Na skróty" if lang == "pl" else "Links"}</h2><ul>{li}</ul></nav>'
+            f'<div><h2>Social media</h2><div class="social">{soc}</div></div>'
+            f'<p class="copy">© GetMarried · {T[lang]["rights"]}</p></div></footer>')
+
+
+def crumbs_for(pg):
+    m, url, lang = pg['meta'], pg['url'], pg['meta']['lang']
+    if url in ('/index.html', '/en/home.html'):
+        return [(T[lang]['home'], url)]
+    home = (T[lang]['home'], '/index.html' if lang == 'pl' else '/en/home.html')
+    c = [home]
+    typ = m.get('type')
+    if typ == 'post' or url.startswith('/blog/kategorie/'):
+        c.append(('Blog', '/blog.html' if lang == 'pl' else '/en/blog.html'))
+    if typ == 'film':
+        c.append(('Portfolio', '/portfolio.html' if lang == 'pl' else '/en/portfolio.html'))
+    c.append((m.get('crumb') or m.get('h1') or m['title'], url))
+    return c
+
+
+def render(pg, pages):
+    m, url, lang = pg['meta'], pg['url'], pg['meta']['lang']
+    body = expand(pg['body'], pages, pg)
+    crumbs = crumbs_for(pg)
+    if not m.get('raw'):
+        cr = ''.join(f'<li><a href="{"/" if h == "/index.html" else h}">{e(n)}</a></li>' for n, h in crumbs[:-1])
+        cr += f'<li aria-current="page">{e(crumbs[-1][0])}</li>'
+        sub = f'<p class="meta">{e(m["date_label"])}</p>' if m.get('date_label') else ''
+        lab = f'<span class="label">{e(m["label"])}</span>' if m.get('label') else ''
+        body = (f'<section class="page-head"><div class="wrap"><nav class="crumbs" aria-label="{"Ścieżka" if lang == "pl" else "Breadcrumb"}"><ol>{cr}</ol></nav>'
+                f'{lab}<h1>{e(m.get("h1") or m["title"])}</h1>{sub}</div></section>'
+                f'<div class="wrap"><div class="{m.get("cls", "prose")}">{body}</div></div>'
+                + (cta_block(lang) if m.get('cta', True) else ''))
+    title = m['title']
+    desc = m.get('description', '')
+    img = absimg(m.get('image') or '/images/hero-pastelove.jpg')
+    alt_links = ''
+    if url == '/index.html':
+        alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    if url == '/en/home.html':
+        alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-image-preview:large'
+    verify = ''
+    if url == '/index.html':
+        verify = ('<meta name="google-site-verification" content="BA_5hWMjb4tHfZ-_63aeK04J0qGD4gUQxEIYGmy6Fhk">'
+                  '<meta name="google-site-verification" content="TvO72Nnadt_kZRCa3j6YEiSxq-dpAfiz7NuCvnTOpuo">')
+    preload = f'<link rel="preload" as="image" href="{m["preload"]}" fetchpriority="high">' if m.get('preload') else ''
+    head = f'''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{canonical(url)}">
+{alt_links}{verify}
+<meta property="og:type" content="{"article" if m.get("type") == "post" else "website"}">
+<meta property="og:locale" content="{"pl_PL" if lang == "pl" else "en_GB"}">
+<meta property="og:site_name" content="GetMarried">
+<meta property="og:title" content="{e(m.get("h1") or title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{canonical(url)}">
+<meta property="og:image" content="{e(img)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/logo.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+{preload}{schema(pg, crumbs)}
+</head>
+<body>
+{header(lang, url)}
+<main id="tresc">
+{body}
+</main>
+{footer(lang)}
+<script src="/js/site.js" defer></script>
+</body>
+</html>
+'''
+    return head
+
+
+def cta_block(lang):
+    if lang == 'en':
+        return ('<section class="sec center rule" style="margin-top:72px"><div class="wrap narrow"><span class="label">Contact</span>'
+                '<h2>Tell us <em>about your day</em></h2><p class="lead">Send us your date and venue — we will reply within a day.</p>'
+                '<a class="btn" href="/en/contact.html">Check availability</a></div></section>')
+    return ('<section class="sec center rule" style="margin-top:72px"><div class="wrap narrow"><span class="label">Kontakt</span>'
+            '<h2>Opowiedzcie nam<br><em>o swoim dniu</em></h2><p class="lead">Napiszcie datę i miejsce ślubu — sprawdzimy, czy termin jest wolny.</p>'
+            '<a class="btn" href="/contact.html#formularz">Sprawdź termin</a></div></section>')
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(STATIC, OUT)
+    pages = load()
+    urls = []
+    for url, pg in pages.items():
+        dest = OUT / url.lstrip('/')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(render(pg, pages), encoding='utf-8')
+        if not pg['meta'].get('noindex'):
+            urls.append((url, pg['meta'].get('date') or TODAY, pg['meta'].get('priority')))
+    # sitemap
+    rows = []
+    for url, lm, pr in sorted(urls, key=lambda x: (x[0] != '/index.html', x[0])):
+        loc = canonical(url)
+        rows.append(f'<url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>' + (f'<priority>{pr}</priority>' if pr else '') + '</url>')
+    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + '\n'.join(rows) + '\n</urlset>\n', encoding='utf-8')
+    print(f'Zbudowano {len(pages)} stron, sitemap: {len(urls)} adresów')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers + statyczne pliki z public/.
+  // html_handling "none": adresy .html działają pod tym samym adresem (200), bez przekierowań — zachowanie starych URL-i (SEO).
+  // Żądania bez pasującego pliku ("/", 404) obsługuje worker/index.js.
+  "name": "getmarried-pl",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}

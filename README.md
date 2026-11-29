@@ -57,3 +57,7 @@ Klucz publiczny Turnstile jest w `build/build.py` (`TURNSTILE_SITEKEY`). Widżet
 - Wszystkie dotychczasowe adresy `.html` działają (200) albo przekierowują 301 na odpowiednik (`RAPORT-ADRESOW.md`).
 - Na stronie nie podajemy cen. Bez Google Analytics — tylko Google Search Console (meta tag w każdej stronie).
 - Pozycjonowanie: głównie Warszawa, także Grodzisk Mazowiecki i Łódź.
+
+## Zdjęcia WebP
+
+`python3 tools/webp.py` tworzy plik `.webp` obok każdego JPG/PNG w `static/` (q88; tylko gdy wychodzi mniejszy). Build (`webpify`) podmienia adresy w `<img>`, `srcset` i preload na `.webp`. og:image, JSON-LD i oryginalne JPG zostają, więc stare adresy zdjęć działają. Po dodaniu nowych zdjęć uruchom skrypt przed buildem.

@@ -304,6 +304,19 @@ def crumbs_for(pg):
     return c
 
 
+_IMG_TAG = re.compile(r'<img\b[^>]*>|<link\b[^>]*rel="preload"[^>]*>')
+_IMG_URL = re.compile(r'(/[^\s"\',]+?)\.(jpe?g|png)\b', re.I)
+
+
+def webpify(html):
+    """W tagach <img> i preload podmienia .jpg/.png na .webp, jeśli plik .webp istnieje w static/.
+    og:image, JSON-LD i linki zostają przy JPG."""
+    def url(m):
+        base = m.group(1)
+        return base + '.webp' if (STATIC / (base.lstrip('/') + '.webp')).exists() else m.group(0)
+    return _IMG_TAG.sub(lambda t: _IMG_URL.sub(url, t.group(0)), html)
+
+
 def render(pg, pages):
     m, url, lang = pg['meta'], pg['url'], pg['meta']['lang']
     body = expand(pg['body'], pages, pg).replace('{{TURNSTILE}}', TURNSTILE_SITEKEY)
@@ -413,7 +426,7 @@ def main():
     for url, pg in pages.items():
         dest = OUT / url.lstrip('/')
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(render(pg, pages), encoding='utf-8')
+        dest.write_text(webpify(render(pg, pages)), encoding='utf-8')
         if not pg['meta'].get('noindex'):
             urls.append((url, pg['meta'].get('date') or TODAY, pg['meta'].get('priority')))
     # sitemap

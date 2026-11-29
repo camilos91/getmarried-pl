@@ -189,3 +189,13 @@ em{font-style:italic}
 .review figcaption{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:900px){.review-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.review-grid{grid-template-columns:1fr;gap:36px}}
+
+/* Portfolio: sekcje i wcześniejsze produkcje */
+.sec-title{font-size:clamp(26px,2.6vw,34px);margin:0 0 40px}
+.earlier{margin-top:96px;border-top:1px solid var(--line);padding-top:28px}
+.earlier summary{cursor:pointer;list-style:none;text-align:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.earlier summary::-webkit-details-marker{display:none}
+.earlier summary::after{content:" +"}
+.earlier[open] summary::after{content:" −"}
+.earlier summary:hover{color:var(--ink)}
+.earlier[open] .films{margin-top:48px}

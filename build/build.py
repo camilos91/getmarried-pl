@@ -103,7 +103,10 @@ def expand(body, pages, me):
         tag, arg = m.group(1), m.group(2)
         if tag == 'FILMS':
             sel = films
-            if arg:
+            if arg and arg.startswith('@'):          # zakres pozycji, np. @0-8 lub @9-
+                lo, _, hi = arg[1:].partition('-')
+                sel = films[int(lo):(int(hi) + 1 if hi else None)]
+            elif arg:
                 want = arg.split(',')
                 sel = [pages[u] for u in want if u in pages]
             return '<div class="films">' + ''.join(film_card(p, lang) for p in sel) + '</div>'

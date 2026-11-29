@@ -142,6 +142,15 @@ em{font-style:italic}
 .form label{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .form input,.form textarea,.form select{font:300 16px/1.5 var(--sans);color:var(--ink);border:0;border-bottom:1px solid #bbb;padding:10px 0;background:transparent;border-radius:0;letter-spacing:0;text-transform:none}
 .form input:focus,.form textarea:focus{outline:none;border-bottom-color:var(--ink)}
+/* spójna typografia pól we wszystkich przeglądarkach (Safari, iOS, autouzupełnianie Chrome) */
+.form input,.form textarea,.form select,.form button{-webkit-appearance:none;appearance:none;font-family:var(--sans);font-synthesis:none;-webkit-font-smoothing:antialiased}
+.form input,.form select{height:46px;line-height:24px}
+.form textarea{min-height:120px;resize:vertical;line-height:1.6}
+.form select{cursor:pointer;padding-right:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 4px center}
+.form select:focus{outline:none;border-bottom-color:var(--ink)}
+.form ::placeholder{font:300 16px/1.5 var(--sans);color:#9a9a9a;opacity:1;letter-spacing:0}
+.form input:-webkit-autofill,.form input:-webkit-autofill:hover,.form input:-webkit-autofill:focus,.form textarea:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #fff inset;box-shadow:0 0 0 1000px #fff inset;font-family:var(--sans);font-weight:300;font-size:16px;transition:background-color 9999s}
+.form input:-webkit-autofill::first-line{font-family:var(--sans);font-weight:300;font-size:16px}
 .form .wide{grid-column:1/-1}
 .form .btn{justify-self:start}
 .hp{position:absolute;left:-9999px}

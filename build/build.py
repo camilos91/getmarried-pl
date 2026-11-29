@@ -120,9 +120,9 @@ def business():
         '@type': 'LocalBusiness', '@id': SITE + '/#business', 'name': 'GetMarried — film ślubny',
         'alternateName': 'GetMarried Video', 'url': SITE + '/', 'logo': SITE + '/images/logo.png',
         'image': SITE + '/images/hero-pastelove.jpg', 'telephone': PHONE_HREF, 'email': EMAIL,
-        'description': 'Kamerzysta na wesele: film ślubny, teledysk ślubny i reportaż ślubny w 4K. Warszawa, Łódź i cała Polska.',
-        'address': {'@type': 'PostalAddress', 'addressLocality': 'Milanówek', 'addressRegion': 'mazowieckie', 'addressCountry': 'PL'},
-        'areaServed': [{'@type': 'City', 'name': 'Warszawa'}, {'@type': 'City', 'name': 'Łódź'},
+        'description': 'Kamerzysta na wesele w Warszawie: film ślubny, teledysk ślubny i reportaż ślubny w 4K. Warszawa, Grodzisk Mazowiecki, Łódź i cała Polska.',
+        'address': {'@type': 'PostalAddress', 'addressCountry': 'PL'},
+        'areaServed': [{'@type': 'City', 'name': 'Warszawa'}, {'@type': 'City', 'name': 'Grodzisk Mazowiecki'}, {'@type': 'City', 'name': 'Łódź'},
                        {'@type': 'AdministrativeArea', 'name': 'województwo mazowieckie'}, {'@type': 'Country', 'name': 'Polska'}],
         'knowsAbout': ['film ślubny', 'teledysk ślubny', 'reportaż ślubny', 'filmowanie wesel', 'nagrania dronem'],
         'sameAs': [s[1] for s in SOCIAL] + [GBP],
@@ -191,7 +191,7 @@ def footer(lang):
     links = FOOTER_LINKS_PL if lang == 'pl' else FOOTER_LINKS_EN
     soc = ''.join(f'<a href="{h}" aria-label="{n}" rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24">{p}</svg></a>' for n, h, p in SOCIAL)
     li = ''.join(f'<li><a href="{h}">{n}</a></li>' for n, h in links)
-    about = ('GetMarried — studio filmowe. Filmy ślubne, teledyski i reportaże ślubne w Warszawie, Łodzi i całej Polsce. Siedziba: Milanówek k. Warszawy.'
+    about = ('GetMarried — studio filmowe. Filmy ślubne, teledyski i reportaże ślubne w Warszawie, Grodzisku Mazowieckim, Łodzi i całej Polsce.'
              if lang == 'pl' else 'GetMarried — wedding film studio based near Warsaw, Poland.')
     return (f'<footer class="ftr"><div class="wrap"><div><img src="/images/logo.png" alt="GetMarried" width="150" height="36" loading="lazy" style="height:36px;width:auto;margin-bottom:18px">'
             f'<p>{about}</p><p><a href="tel:{PHONE_HREF}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'

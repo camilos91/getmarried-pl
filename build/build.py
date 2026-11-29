@@ -50,8 +50,22 @@ FOOTER_LINKS_PL = [('Oferta i pakiety', '/oferta.html'), ('Kamerzysta Warszawa',
                    ('Kamerzysta Łódź', '/kamerzysta-lodz.html'), ('Portfolio', '/portfolio.html'),
                    ('Fotograf na wesele', '/fotograf.html'), ('Najczęstsze pytania', '/blog/najczesciej-zadawane-pytania.html'),
                    ('Blog', '/blog.html'), ('O nas', '/o-nas.html'), ('Kontakt', '/contact.html')]
-FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'),
-                   ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Contact', '/en/contact.html')]
+FOOTER_LINKS_EN = [('Wedding film packages', '/en/pricing.html'), ('Wedding videographer Warsaw', '/en/wedding-videographer-warsaw.html'),
+                   ('Wedding videographer Grodzisk', '/en/wedding-videographer-grodzisk-mazowiecki.html'),
+                   ('Wedding videographer Łódź', '/en/wedding-videographer-lodz.html'), ('Portfolio', '/en/portfolio.html'),
+                   ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Blog', '/en/blog.html'), ('About us', '/en/about.html'),
+                   ('Contact', '/en/contact.html')]
+
+# Pary stron PL ↔ EN: hreflang i przełącznik języka prowadzą do odpowiednika
+PAIRS = {'/index.html': '/en/home.html', '/oferta.html': '/en/pricing.html', '/contact.html': '/en/contact.html',
+         '/portfolio.html': '/en/portfolio.html', '/blog.html': '/en/blog.html', '/o-nas.html': '/en/about.html',
+         '/kamerzysta-warszawa.html': '/en/wedding-videographer-warsaw.html',
+         '/kamerzysta-grodzisk-mazowiecki.html': '/en/wedding-videographer-grodzisk-mazowiecki.html',
+         '/kamerzysta-lodz.html': '/en/wedding-videographer-lodz.html',
+         '/blog/najczesciej-zadawane-pytania.html': '/en/blog/frequently-asked-questions.html',
+         '/blog/film-slubny-getmarried.html': '/en/blog/wedding-movie-getmarried.html'}
+PAIRS_EN = {v: k for k, v in PAIRS.items()}
+pub = lambda u: '/' if u == '/index.html' else u
 
 
 TS_SCRIPT = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
@@ -275,6 +289,9 @@ def header(lang, url):
     items = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if url == h else ""}>{n}</a></li>' for n, h in t['nav'])
     cur = 'PL' if lang == 'pl' else 'EN'
     other, other_href = t['lang_sw']
+    twin = PAIRS.get(url) if lang == 'pl' else PAIRS_EN.get(url)
+    if twin:
+        other_href = pub(twin)
     langsw = (f'<li class="lang"><span aria-current="true">{cur}</span> <span aria-hidden="true">/</span> '
               f'<a href="{other_href}" hreflang="{other.lower()}" lang="{other.lower()}">{other}</a></li>')
     home = '/' if lang == 'pl' else '/en/home.html'
@@ -353,10 +370,10 @@ def render(pg, pages):
     desc = m.get('description', '')
     img = absimg(m.get('image') or '/images/hero-pastelove.jpg')
     alt_links = ''
-    if url == '/index.html':
-        alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
-    if url == '/en/home.html':
-        alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    pl_u = url if url in PAIRS else PAIRS_EN.get(url)
+    if pl_u and PAIRS.get(pl_u) in pages and pl_u in pages:
+        alt_links = (f'<link rel="alternate" hreflang="pl" href="{SITE}{pub(pl_u)}"><link rel="alternate" hreflang="en" href="{SITE}{PAIRS[pl_u]}">'
+                     f'<link rel="alternate" hreflang="x-default" href="{SITE}{pub(pl_u)}">')
     robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'
     preload = f'<link rel="preload" as="image" href="{m["preload"]}" fetchpriority="high">' if m.get('preload') else ''
     head = f'''<!DOCTYPE html>

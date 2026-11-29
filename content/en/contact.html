@@ -1,8 +1,29 @@
 <!--{
- "title": "Contact — wedding videographer Poland | GetMarried",
- "h1": "Contact",
- "label": "Get in touch",
- "cta": false,
- "description": "Contact GetMarried wedding films: +48 794 789 949, getmarriedpl@gmail.com."
+ "raw": true,
+ "title": "Contact — check your wedding date | GetMarried",
+ "description": "Contact GetMarried wedding films: +48 794 789 949, getmarriedpl@gmail.com. Check if your wedding date in Warsaw, Łódź or Poland is available."
 }-->
-<p class="big">Kamil<br><a href="tel:+48794789949">+48 794 789 949</a><br><a href="mailto:getmarriedpl@gmail.com">getmarriedpl@gmail.com</a></p><p>Send us your wedding date and venue — we will reply within a day.</p>
+<section class="page-head"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/en/home.html">Home</a></li><li aria-current="page">Contact</li></ol></nav>
+</div></section>
+<section class="sec" style="padding-top:0" id="form"><div class="wrap contact">
+<div><span class="label">Contact</span><h1 style="font-size:clamp(36px,4.4vw,56px)">Tell us<br><em>about your day</em></h1>
+<p>Send us your wedding date and venue — we will check availability and prepare an offer. We usually reply within a few hours; if you do not hear from us within 12 hours, message us on Facebook or Instagram.</p>
+<p class="big"><a href="tel:+48794789949">+48 794 789 949</a><br><a href="mailto:getmarriedpl@gmail.com">getmarriedpl@gmail.com</a></p>
+<p>Kamil<br>Warsaw · Grodzisk Mazowiecki · Łódź</p>
+<p>We are happy to meet in Warsaw or online. Couples living abroad can sign the contract remotely.</p></div>
+<form class="form" name="kontakt" method="POST" action="/api/kontakt">
+<input type="hidden" name="lang" value="en">
+<p class="hp" aria-hidden="true"><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<label>Your names<input type="text" name="imiona" autocomplete="name" required maxlength="100"></label>
+<label>Wedding date<input type="text" name="data" placeholder="e.g. 12.06.2027" required maxlength="60"></label>
+<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+<label>Phone<input type="tel" name="telefon" autocomplete="tel" maxlength="30" required pattern="[0-9 +\(\)\-]{9,30}" title="Please enter your phone number, e.g. +48 600 123 456"></label>
+<label class="wide">Ceremony and reception venue<input type="text" name="miejsce" placeholder="church / registry office, venue, town" maxlength="200"></label>
+<label class="wide">Package<select name="pakiet"><option value="">Not sure yet</option><option value="Kameralny">Intimate (approx. 20 min)</option><option value="Klasyczny">Classic (approx. 30 min)</option><option value="Filmowy">Feature (approx. 40 min)</option><option value="Kinowy">Cinema (approx. 50 min)</option></select></label>
+<label class="wide">Message<textarea name="wiadomosc" rows="4" maxlength="3000"></textarea></label>
+<div class="wide cf-turnstile" data-sitekey="{{TURNSTILE}}" data-language="en" data-appearance="interaction-only"></div>
+<button class="btn" type="submit">Check availability</button>
+<p class="wide form-msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>

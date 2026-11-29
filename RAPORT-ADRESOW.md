@@ -38,7 +38,7 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/blog/filmowanie-kamerami-sportowymi.html | https://www.getmarried.pl/blog/filmowanie-kamerami-sportowymi.html | 200 |
 | https://www.getmarried.pl/blog/fotobudka-na-wesele.html | https://www.getmarried.pl/blog/fotobudka-na-wesele.html | 200 |
 | https://www.getmarried.pl/blog/fotograf-kamerzysta.html | https://www.getmarried.pl/blog/fotograf-kamerzysta.html | 200 |
-| https://www.getmarried.pl/blog/jak-dlugo-montujemy-film.html | https://www.getmarried.pl/blog/jak-dlugo-montujemy-film.html | 200 |
+| https://www.getmarried.pl/blog/jak-dlugo-montujemy-film.html | https://www.getmarried.pl/blog/czy-jestesmy-widoczni.html | 301 → 200 |
 | https://www.getmarried.pl/blog/jak-nauczyc-sie-pierwszego-tanca-weselnego.html | https://www.getmarried.pl/blog/jak-nauczyc-sie-pierwszego-tanca-weselnego.html | 200 |
 | https://www.getmarried.pl/blog/jak-pracuje-fotograf.html | https://www.getmarried.pl/blog/jak-pracuje-fotograf.html | 200 |
 | https://www.getmarried.pl/blog/jak-przygotowac-sie-do-filmu.html | https://www.getmarried.pl/blog/jak-przygotowac-sie-do-filmu.html | 200 |
@@ -59,7 +59,7 @@ Sprawdzone na https://getmarried-pl.netlify.app (29.11.2026). Wszystkie 148 star
 | https://www.getmarried.pl/blog/kategorie/slub.html | https://www.getmarried.pl/blog/kategorie/slub.html | 200 |
 | https://www.getmarried.pl/blog/kategorie/wesele.html | https://www.getmarried.pl/blog/kategorie/wesele.html | 200 |
 | https://www.getmarried.pl/blog/lasery-na-weselu.html | https://www.getmarried.pl/blog/lasery-na-weselu.html | 200 |
-| https://www.getmarried.pl/blog/miedzynarodowy-film-slubny.html | https://www.getmarried.pl/blog/miedzynarodowy-film-slubny.html | 200 |
+| https://www.getmarried.pl/blog/miedzynarodowy-film-slubny.html | https://www.getmarried.pl/blog/dwoch-kamerzystow.html | 301 → 200 |
 | https://www.getmarried.pl/blog/montaz-filmow-slubnych.html | https://www.getmarried.pl/blog/montaz-filmow-slubnych.html | 200 |
 | https://www.getmarried.pl/blog/na-co-zwracac-uwage.html | https://www.getmarried.pl/blog/na-co-zwracac-uwage.html | 200 |
 | https://www.getmarried.pl/blog/nagrywanie-wesela-dronem.html | https://www.getmarried.pl/blog/nagrywanie-wesela-dronem.html | 200 |

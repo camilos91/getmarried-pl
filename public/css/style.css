@@ -63,6 +63,7 @@ em{font-style:italic}
 /* hero */
 .hero{padding:clamp(64px,9vw,112px) 0 clamp(48px,6vw,80px)}
 .hero h1{max-width:900px;margin:0 auto .45em}
+.hero .lead{max-width:800px;text-wrap:balance}
 .hero .actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:36px}
 .full{width:100%;height:clamp(320px,56vw,760px);object-fit:cover}
 .full.band{height:clamp(280px,44vw,640px)}

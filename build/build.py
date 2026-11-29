@@ -240,7 +240,7 @@ def schema(pg, crumbs):
     if m.get('type') == 'film' and m.get('video'):
         vid, src = m['video'], m.get('video_src', 'youtube')
         g.append({'@type': 'VideoObject', 'name': m.get('h1'), 'description': m.get('description'),
-                  'thumbnailUrl': absimg(m.get('image')),
+                  'thumbnailUrl': absimg(m.get('image')), 'uploadDate': m.get('date'),
                   'embedUrl': f'https://www.youtube.com/embed/{vid}' if src == 'youtube' else f'https://player.vimeo.com/video/{vid}',
                   'publisher': {'@id': SITE + '/#business'}})
     if m.get('faq'):

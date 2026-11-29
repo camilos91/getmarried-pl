@@ -39,7 +39,8 @@ function validate(f) {
   if (f.imiona.length < 2) errors.push('Podajcie imiona.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) errors.push('Podajcie poprawny adres e-mail.');
   if (f.data.length < 4) errors.push('Podajcie datę ślubu.');
-  if (f.telefon && !/^[+()\d\s-]{6,30}$/.test(f.telefon)) errors.push('Numer telefonu jest niepoprawny.');
+  if (!f.telefon) errors.push('Podajcie numer telefonu.');
+  else if (!/^[+()\d\s-]{9,30}$/.test(f.telefon) || f.telefon.replace(/\D/g, '').length < 9) errors.push('Numer telefonu jest niepoprawny.');
   if (!PACKAGES.includes(f.pakiet)) errors.push('Nieznany pakiet.');
   return errors;
 }

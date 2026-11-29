@@ -44,16 +44,17 @@
 <div><span class="label">Kontakt</span><h2>Opowiedzcie nam<br><em>o swoim dniu</em></h2>
 <p class="big"><a href="tel:+48794789949">794 789 949</a><br><a href="mailto:getmarriedpl@gmail.com">getmarriedpl@gmail.com</a></p>
 <p>Kamil · Warszawa, Grodzisk Mazowiecki, Łódź</p></div>
-<form class="form" name="kontakt" method="POST" action="/dziekujemy.html" data-netlify="true" netlify-honeypot="bot-field">
-<input type="hidden" name="form-name" value="kontakt">
-<p class="hp"><label>Nie wypełniaj: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-<label>Imiona<input type="text" name="imiona" autocomplete="name" required></label>
-<label>Data ślubu<input type="text" name="data" placeholder="np. 12.06.2027" required></label>
-<label>E-mail<input type="email" name="email" autocomplete="email" required></label>
-<label>Telefon<input type="tel" name="telefon" autocomplete="tel"></label>
-<label class="wide">Miejsce ślubu i wesela<input type="text" name="miejsce" placeholder="kościół / USC, sala weselna, miejscowość"></label>
+<form class="form" name="kontakt" method="POST" action="/api/kontakt">
+<p class="hp" aria-hidden="true"><label>Nie wypełniaj: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<label>Imiona<input type="text" name="imiona" autocomplete="name" required maxlength="100"></label>
+<label>Data ślubu<input type="text" name="data" placeholder="np. 12.06.2027" required maxlength="60"></label>
+<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+<label>Telefon<input type="tel" name="telefon" autocomplete="tel" maxlength="30"></label>
+<label class="wide">Miejsce ślubu i wesela<input type="text" name="miejsce" placeholder="kościół / USC, sala weselna, miejscowość" maxlength="200"></label>
 <label class="wide">Pakiet<select name="pakiet"><option value="">Jeszcze nie wiemy</option><option>Kameralny</option><option>Klasyczny</option><option>Filmowy</option><option>Kinowy</option></select></label>
-<label class="wide">Wiadomość<textarea name="wiadomosc" rows="4"></textarea></label>
+<label class="wide">Wiadomość<textarea name="wiadomosc" rows="4" maxlength="3000"></textarea></label>
+<div class="wide cf-turnstile" data-sitekey="{{TURNSTILE}}" data-language="pl"></div>
 <button class="btn" type="submit">Sprawdź termin</button>
+<p class="wide form-msg" role="status" aria-live="polite"></p>
 </form>
 </div></section>

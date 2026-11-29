@@ -2,3 +2,5 @@ __pycache__/
 .DS_Store
 materiały/
 stara strona/
+.wrangler/
+node_modules/

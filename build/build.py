@@ -2,7 +2,8 @@
 """GetMarried.pl — generator strony statycznej.
 
 Treści leżą w content/ (fragmenty HTML z metadanymi w pierwszej linii),
-zasoby w static/. Wynik trafia do public/ (katalog publikowany przez Netlify).
+zasoby w static/. Wynik trafia do public/ (katalog publikowany przez Cloudflare Pages).
+Przekierowania z static/_redirects trafiają też do lib/redirects.js (używa ich functions/_middleware.js).
 Uruchomienie:  python3 build/build.py
 """
 import html, json, os, re, shutil, datetime
@@ -14,6 +15,8 @@ SITE = 'https://www.getmarried.pl'
 TODAY = datetime.date.today().isoformat()
 
 GBP = 'https://www.google.com/maps?cid=10672871878624821862'  # wizytówka Google (Profil Firmy)
+# Klucz publiczny widżetu Cloudflare Turnstile. Domyślnie testowy (zawsze przechodzi) — podmień na klucz z panelu Cloudflare.
+TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '1x00000000000000000000AA')
 PHONE, PHONE_HREF, EMAIL = '794 789 949', '+48794789949', 'getmarriedpl@gmail.com'
 SOCIAL = [
     ('Facebook', 'https://www.facebook.com/getmarriedvideo',
@@ -49,6 +52,7 @@ FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.h
                    ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Contact', '/en/contact.html')]
 
 
+TS_SCRIPT = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
 e = lambda s: html.escape(s or '', quote=True)
 absimg = lambda u: u if (u or '').startswith('http') else (SITE + u if u else None)
 
@@ -217,7 +221,7 @@ def crumbs_for(pg):
 
 def render(pg, pages):
     m, url, lang = pg['meta'], pg['url'], pg['meta']['lang']
-    body = expand(pg['body'], pages, pg)
+    body = expand(pg['body'], pages, pg).replace('{{TURNSTILE}}', TURNSTILE_SITEKEY)
     crumbs = crumbs_for(pg)
     if not m.get('raw'):
         cr = ''.join(f'<li><a href="{"/" if h == "/index.html" else h}">{e(n)}</a></li>' for n, h in crumbs[:-1])
@@ -262,7 +266,7 @@ def render(pg, pages):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="/css/style.css">
-{preload}{schema(pg, crumbs)}
+{preload}{schema(pg, crumbs)}{TS_SCRIPT if 'cf-turnstile' in body else ''}
 </head>
 <body>
 {header(lang, url)}
@@ -288,6 +292,24 @@ def cta_block(lang):
             '<a class="btn" href="/contact.html#formularz">Sprawdź termin</a></div></section>')
 
 
+def write_redirects_and_routes():
+    rules = {}
+    for line in (STATIC / '_redirects').read_text(encoding='utf-8').splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0].startswith('/') and not line.lstrip().startswith('#'):
+            rules[parts[0]] = parts[1]
+    js = ('// Wygenerowane przez build/build.py ze static/_redirects — nie edytuj ręcznie.\n'
+          'export const REDIRECTS = ' + json.dumps(rules, ensure_ascii=False, indent=1) + ';\n')
+    (ROOT / 'lib').mkdir(exist_ok=True)
+    (ROOT / 'lib' / 'redirects.js').write_text(js, encoding='utf-8')
+    routes = {'version': 1, 'include': ['/*'],
+              'exclude': ['/css/*', '/js/*', '/images/*', '/blog/images/*', '/portfolio/images/*', '/en/portfolio/images/*',
+                          '/portfolio/2018/plener.jpg', '/robots.txt', '/sitemap.xml',
+                          '/_headers', '/_redirects']}
+    (OUT / '_routes.json').write_text(json.dumps(routes, indent=1), encoding='utf-8')
+    return len(rules)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -307,7 +329,8 @@ def main():
         rows.append(f'<url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>' + (f'<priority>{pr}</priority>' if pr else '') + '</url>')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + '\n'.join(rows) + '\n</urlset>\n', encoding='utf-8')
-    print(f'Zbudowano {len(pages)} stron, sitemap: {len(urls)} adresów')
+    n = write_redirects_and_routes()
+    print(f'Zbudowano {len(pages)} stron, sitemap: {len(urls)} adresów, przekierowań: {n}')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "include": [
+  "/*"
+ ],
+ "exclude": [
+  "/css/*",
+  "/js/*",
+  "/images/*",
+  "/blog/images/*",
+  "/portfolio/images/*",
+  "/en/portfolio/images/*",
+  "/portfolio/2018/plener.jpg",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/_headers",
+  "/_redirects"
+ ]
+}

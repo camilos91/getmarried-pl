@@ -161,3 +161,9 @@ em{font-style:italic}
 .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px;font-size:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
+
+/* komunikat formularza */
+.form-msg{margin:0;font-size:15px;min-height:1.75em;color:var(--muted)}
+.form-msg.ok{color:var(--ink);font-family:var(--serif);font-size:22px}
+.form-msg.err{color:#8a2a2a}
+.form button[disabled]{opacity:.5;cursor:wait}

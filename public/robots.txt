@@ -1,4 +1,38 @@
+# robots.txt — www.getmarried.pl
 User-agent: *
+Allow: /
+Disallow: /api/
+
+# Wyszukiwarki AI — dozwolone (widoczność GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Bing — indeks zasilający ChatGPT Search i Copilot
+User-agent: bingbot
 Allow: /
 
 Sitemap: https://www.getmarried.pl/sitemap.xml

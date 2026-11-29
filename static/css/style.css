@@ -167,3 +167,15 @@ em{font-style:italic}
 .form-msg.ok{color:var(--ink);font-family:var(--serif);font-size:22px}
 .form-msg.err{color:#8a2a2a}
 .form button[disabled]{opacity:.5;cursor:wait}
+
+/* linkowanie wewnętrzne, autor, W skrócie */
+.related{margin:56px 0 0;padding:28px 0 0;border-top:1px solid var(--line)}
+.related .label{font-family:var(--sans)}
+.related ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.related a{font-family:var(--serif);font-size:22px;border:0}
+.related a::after{content:" →";font-family:var(--sans);font-size:14px;color:var(--accent)}
+.author-box{margin:40px 0 0;font-size:14px;color:var(--muted)}
+.tldr{border:1px solid var(--line);padding:24px 28px;margin:0 0 40px}
+.tldr ul{margin:0;padding-left:1.1em}
+.tldr li{margin:.35em 0}
+.tldr .upd{margin:14px 0 0;font-size:13px;color:var(--muted)}

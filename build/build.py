@@ -117,6 +117,92 @@ def expand(body, pages, me):
     return re.sub(r'\{\{(FILMS|POSTS|LATEST)(?::([^}]*))?\}\}', rep, body)
 
 
+# ---------- linkowanie wewnętrzne (wzorzec z drsawicki.pl: frazy kotwic w treści + „Zobacz także”) ----------
+# (wzorzec frazy, adres docelowy) — pierwsze wystąpienie w treści wpisu/filmu staje się linkiem; max 3 na stronę.
+AUTOLINK_PL = [
+    (r'kamerzyst(a|y|ę|ów|ami)\s+(na\s+)?(ślub|wesel)\w*', '/kamerzysta-warszawa.html'),
+    (r'film(u|em|ie|y|ów)?\s+ślubn\w*', '/oferta.html#film'),
+    (r'teledysk(u|iem|i|ów)?\s+ślubn\w*', '/oferta.html#teledysk'),
+    (r'\bWarszaw(a|y|ie|ę)\b', '/kamerzysta-warszawa.html'),
+    (r'\bGrodzisk(u|iem)?\s+Mazowieck\w+', '/kamerzysta-grodzisk-mazowiecki.html'),
+    (r'\bŁod(zi|zią)\b|\bŁódź\b', '/kamerzysta-lodz.html'),
+    (r'\bdron(a|em|ie|y)?\b', '/blog/nagrywanie-wesela-dronem.html'),
+    (r'plener(u|ze|em)?\s+ślubn\w*', '/blog/plener-w-warszawie.html'),
+    (r'pierwsz\w+\s+ta(ń\w+|niec)', '/blog/jak-nauczyc-sie-pierwszego-tanca-weselnego.html'),
+    (r'błogosławieństw(o|a|ie|em)', '/blog/jak-wyglada-blogoslawienstwo-slubne.html'),
+    (r'slow[- ]motion', '/blog/slow-motion-film-slubny.html'),
+    (r'sal(a|i|ę|ą)\s+weseln\w*', '/blog/jaka-wybrac-sale-weselna.html'),
+    (r'muzyk(a|i|ę|ą)\s+do\s+filmu', '/blog/jaka-muzyke-do-filmu.html'),
+]
+
+
+def autolink(body, self_url, limit=3):
+    from bs4 import BeautifulSoup, NavigableString
+    soup = BeautifulSoup(body, 'html.parser')
+    linked = {a.get('href', '').split('#')[0] for a in soup.find_all('a')}
+    done = 0
+    for pat, target in AUTOLINK_PL:
+        if done >= limit:
+            break
+        base = target.split('#')[0]
+        if base == self_url or base in linked:
+            continue
+        rx = re.compile(pat, re.I)
+        for node in soup.find_all(string=rx):
+            if node.find_parent(['a', 'h1', 'h2', 'h3', 'button', 'figure', 'strong']) or node.find_parent(class_='yt'):
+                continue
+            m = rx.search(node)
+            new = BeautifulSoup(html.escape(node[:m.start()]) + f'<a href="{target}">{html.escape(m.group(0))}</a>' + html.escape(node[m.end():]), 'html.parser')
+            node.replace_with(new)
+            linked.add(base)
+            done += 1
+            break
+    return str(soup)
+
+
+def related_box(pg, pages, lang):
+    m, url = pg['meta'], pg['url']
+    if m.get('type') == 'post':
+        posts = [p for p in pages.values() if p['meta'].get('type') == 'post' and p['meta']['lang'] == lang and p['url'] != url]
+        cats = set(m.get('cats', []))
+        posts.sort(key=lambda p: (-len(cats & set(p['meta'].get('cats', []))), abs(_d(p) - _d(pg))))
+        items = [(p['meta'].get('h1') or p['meta']['title'], p['url']) for p in posts[:3]]
+        money = [('Oferta — 4 pakiety filmu ślubnego', '/oferta.html'), ('Kamerzysta na wesele Warszawa', '/kamerzysta-warszawa.html')] if lang == 'pl' else [('Wedding film packages', '/en/pricing.html')]
+        title = 'Zobacz także' if lang == 'pl' else 'See also'
+    elif m.get('type') == 'film':
+        films = sorted([p for p in pages.values() if p['meta'].get('type') == 'film' and p['meta']['lang'] == lang and not p['meta'].get('noindex') and p['meta'].get('image')],
+                       key=lambda p: (p['meta'].get('order', 999), p['url']))
+        idx = next((i for i, p in enumerate(films) if p['url'] == url), 0)
+        pick = [films[(idx + k) % len(films)] for k in (1, 2, 3)] if len(films) > 3 else []
+        items = [(p['meta'].get('names') or p['meta']['h1'], p['url']) for p in pick if p['url'] != url]
+        place = ' '.join(filter(None, [m.get('place'), m.get('h1')]))
+        loc = ('/kamerzysta-lodz.html', 'Kamerzysta na wesele Łódź') if re.search(r'Łód|Skierniew|Łowicz', place) else \
+              ('/kamerzysta-grodzisk-mazowiecki.html', 'Kamerzysta na wesele Grodzisk Mazowiecki') if 'Grodzisk' in place else \
+              ('/kamerzysta-warszawa.html', 'Kamerzysta na wesele Warszawa')
+        money = [('Oferta — 4 pakiety filmu ślubnego', '/oferta.html'), (loc[1], loc[0])] if lang == 'pl' else [('Wedding film packages', '/en/pricing.html')]
+        title = 'Inne filmy' if lang == 'pl' else 'More films'
+    else:
+        return ''
+    li = ''.join(f'<li><a href="{h}">{e(t)}</a></li>' for t, h in items + money)
+    return f'<aside class="related" aria-label="{title}"><h2 class="label">{title}</h2><ul>{li}</ul></aside>'
+
+
+def _d(p):
+    try:
+        return datetime.date.fromisoformat(p['meta'].get('date', '2000-01-01')).toordinal()
+    except ValueError:
+        return 0
+
+
+def author_box(pg):
+    m = pg['meta']
+    if m.get('type') != 'post' or m['lang'] != 'pl':
+        return ''
+    upd = f' · Aktualizacja: <time datetime="{m["date"]}">{e(m["date_label"])}</time>' if m.get('date') else ''
+    return (f'<p class="author-box">Tekst: <a href="/o-nas.html">Kamil, GetMarried</a> — kamerzysta ślubny, '
+            f'filmujemy wesela w Warszawie, Grodzisku Mazowieckim i Łodzi{upd}</p>')
+
+
 # ---------- schema ----------
 def business():
     return {
@@ -221,6 +307,10 @@ def crumbs_for(pg):
 def render(pg, pages):
     m, url, lang = pg['meta'], pg['url'], pg['meta']['lang']
     body = expand(pg['body'], pages, pg).replace('{{TURNSTILE}}', TURNSTILE_SITEKEY)
+    if m.get('type') in ('post', 'film') and lang == 'pl':
+        body = autolink(body, url)
+    if m.get('type') in ('post', 'film'):
+        body = body + author_box(pg) + related_box(pg, pages, lang)
     crumbs = crumbs_for(pg)
     if not m.get('raw'):
         cr = ''.join(f'<li><a href="{"/" if h == "/index.html" else h}">{e(n)}</a></li>' for n, h in crumbs[:-1])
@@ -232,6 +322,11 @@ def render(pg, pages):
                 f'<div class="wrap"><div class="{m.get("cls", "prose")}">{body}</div></div>'
                 + (cta_block(lang) if m.get('cta', True) else ''))
     title = m['title']
+    if len(title) > 60 and m.get('type') in ('post', 'film'):
+        base = m.get('h1') or title
+        title = base if len(base) + 13 > 60 else base + ' | GetMarried'
+        if len(title) > 65:
+            title = title[:62].rsplit(' ', 1)[0].rstrip(' —|,-') + '…'
     desc = m.get('description', '')
     img = absimg(m.get('image') or '/images/hero-pastelove.jpg')
     alt_links = ''
@@ -239,7 +334,7 @@ def render(pg, pages):
         alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
     if url == '/en/home.html':
         alt_links = f'<link rel="alternate" hreflang="pl" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en/home.html"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
-    robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-image-preview:large'
+    robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'
     preload = f'<link rel="preload" as="image" href="{m["preload"]}" fetchpriority="high">' if m.get('preload') else ''
     head = f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -303,7 +398,7 @@ def write_redirects_and_routes():
     (ROOT / 'lib' / 'redirects.js').write_text(js, encoding='utf-8')
     routes = {'version': 1, 'include': ['/*'],
               'exclude': ['/css/*', '/js/*', '/images/*', '/blog/images/*', '/portfolio/images/*', '/en/portfolio/images/*',
-                          '/portfolio/2018/plener.jpg', '/robots.txt', '/sitemap.xml',
+                          '/portfolio/2018/plener.jpg', '/robots.txt', '/llms.txt', '/b2554db53f35d84e45e1b914e6a6471a.txt', '/sitemap.xml',
                           '/_headers', '/_redirects']}
     (OUT / '_routes.json').write_text(json.dumps(routes, indent=1), encoding='utf-8')
     return len(rules)

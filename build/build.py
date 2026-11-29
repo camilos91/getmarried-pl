@@ -45,7 +45,6 @@ T = {
 
 FOOTER_LINKS_PL = [('Oferta i pakiety', '/oferta.html'), ('Kamerzysta Warszawa', '/kamerzysta-warszawa.html'),
                    ('Kamerzysta Łódź', '/kamerzysta-lodz.html'), ('Portfolio', '/portfolio.html'),
-                   ('Fotobudka na wesele', '/fotobudka.html'), ('Wideobudka', '/wideobudka.html'),
                    ('Fotograf na wesele', '/fotograf.html'), ('Najczęstsze pytania', '/blog/najczesciej-zadawane-pytania.html'),
                    ('Blog', '/blog.html'), ('O nas', '/o-nas.html'), ('Kontakt', '/contact.html')]
 FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'),

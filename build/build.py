@@ -11,6 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT, STATIC, OUT = ROOT / 'content', ROOT / 'static', ROOT / 'public'
+
+import hashlib
+ASSET_V = {k: hashlib.md5((STATIC / f).read_bytes()).hexdigest()[:8] for k, f in (('css', 'css/style.css'), ('js', 'js/site.js'))}
 SITE = 'https://www.getmarried.pl'
 TODAY = datetime.date.today().isoformat()
 
@@ -372,7 +375,7 @@ def render(pg, pages):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v={ASSET_V['css']}">
 {preload}{schema(pg, crumbs)}{TS_SCRIPT if 'cf-turnstile' in body else ''}
 </head>
 <body>
@@ -381,7 +384,7 @@ def render(pg, pages):
 {body}
 </main>
 {footer(lang)}
-<script src="/js/site.js" defer></script>
+<script src="/js/site.js?v={ASSET_V['js']}" defer></script>
 </body>
 </html>
 '''

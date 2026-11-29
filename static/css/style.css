@@ -161,13 +161,3 @@ em{font-style:italic}
 .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px;font-size:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* baner cookies */
-.cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:520px;margin-left:auto;background:#fff;border:1px solid var(--ink);padding:24px 24px 22px;font-size:14px;line-height:1.65}
-.cc[hidden]{display:none}
-.cc .cc-t{font-family:var(--serif);font-size:26px;color:var(--ink);margin:0 0 6px}
-.cc p{margin:0 0 16px}
-.cc a{border-bottom:1px solid #bbb}
-.cc-b{display:flex;flex-wrap:wrap;gap:10px}
-.cc-b .btn{min-height:44px;padding:0 24px;flex:1 1 140px}
-.cc-open{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.cc-open:hover{color:var(--ink)}

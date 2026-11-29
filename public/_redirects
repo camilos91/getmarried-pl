@@ -33,3 +33,6 @@ http://getmarried.pl/*        https://www.getmarried.pl/:splat  301!
 /404.shtml          /              301
 /en                 /en/home.html  301!
 /en/                /en/home.html  301!
+# Zduplikowane wpisy ze starej strony -> oryginały
+/blog/miedzynarodowy-film-slubny.html  /blog/dwoch-kamerzystow.html     301!
+/blog/jak-dlugo-montujemy-film.html    /blog/czy-jestesmy-widoczni.html  301!

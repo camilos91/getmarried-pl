@@ -48,22 +48,6 @@ FOOTER_LINKS_PL = [('Oferta i pakiety', '/oferta.html'), ('Kamerzysta Warszawa',
 FOOTER_LINKS_EN = [('Offer', '/en/pricing.html'), ('Portfolio', '/en/portfolio.html'), ('Blog', '/en/blog.html'),
                    ('FAQ', '/en/blog/frequently-asked-questions.html'), ('Contact', '/en/contact.html')]
 
-GA4 = """<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('consent', 'default', {
-    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
-    analytics_storage: 'denied', wait_for_update: 500
-  });
-  try { if (localStorage.getItem('gm_consent') === 'granted') {
-    gtag('consent', 'update', { analytics_storage: 'granted' });
-  } } catch(e) {}
-</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-GYZ2ZGMRHE"></script>
-<script>
-  gtag('js', new Date());
-  gtag('config', 'G-GYZ2ZGMRHE');
-</script>"""
 
 e = lambda s: html.escape(s or '', quote=True)
 absimg = lambda u: u if (u or '').startswith('http') else (SITE + u if u else None)
@@ -213,7 +197,7 @@ def footer(lang):
             f'<p>{about}</p><p><a href="tel:{PHONE_HREF}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'
             f'<nav aria-label="{"Na skróty" if lang == "pl" else "Links"}"><h2>{"Na skróty" if lang == "pl" else "Links"}</h2><ul>{li}</ul></nav>'
             f'<div><h2>Social media</h2><div class="social">{soc}</div></div>'
-            f'<p class="copy">© GetMarried · {T[lang]["rights"]} · <a href="/polityka-prywatnosci.html">{"Polityka prywatności" if lang == "pl" else "Privacy policy"}</a> · <button type="button" class="cc-open">{"Ustawienia cookies" if lang == "pl" else "Cookie settings"}</button></p></div></footer>')
+            f'<p class="copy">© GetMarried · {T[lang]["rights"]}</p></div></footer>')
 
 
 def crumbs_for(pg):
@@ -260,7 +244,6 @@ def render(pg, pages):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="BA_5hWMjb4tHfZ-_63aeK04J0qGD4gUQxEIYGmy6Fhk">
-{GA4}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="{robots}">
@@ -287,24 +270,12 @@ def render(pg, pages):
 {body}
 </main>
 {footer(lang)}
-{banner(lang)}
 <script src="/js/site.js" defer></script>
 </body>
 </html>
 '''
     return head
 
-
-def banner(lang):
-    if lang == 'en':
-        t, txt, pol, ok, no = ('Cookies', 'We use Google Analytics cookies to understand how visitors use this site. You can change your choice at any time.',
-                               '<a href="/polityka-prywatnosci.html">Privacy policy</a>', 'Accept', 'Decline')
-    else:
-        t, txt, pol, ok, no = ('Pliki cookies', 'Używamy plików cookies Google Analytics, żeby wiedzieć, jak korzystacie ze strony. Wybór możecie zmienić w każdej chwili.',
-                               '<a href="/polityka-prywatnosci.html">Polityka prywatności</a>', 'Akceptuję', 'Odrzucam')
-    return (f'<div class="cc" id="cc" role="dialog" aria-labelledby="cc-t" hidden><p class="cc-t" id="cc-t">{t}</p>'
-            f'<p>{txt} {pol}.</p><div class="cc-b"><button type="button" class="btn" data-cc="granted">{ok}</button>'
-            f'<button type="button" class="btn" data-cc="denied">{no}</button></div></div>')
 
 
 def cta_block(lang):

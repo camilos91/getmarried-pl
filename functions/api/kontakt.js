@@ -105,7 +105,7 @@ export async function onRequestPost({ request, env }) {
         to: to.length === 1 ? to[0] : to,
         subject,
         text,
-        headers: { 'Reply-To': f.email },
+        reply_to: f.email, // Reply-To nie może iść w headers (E_HEADER_USE_API_FIELD)
       }),
     });
   } else {
@@ -117,7 +117,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (!r.ok) {
     console.error(useCloudflare ? 'Cloudflare Email error' : 'Resend error', r.status, await r.text());
-    return reply(request, false, 'Nie udało się wysłać wiadomości. Spróbujcie za chwilę.', 502);
+    return reply(request, false, 'Nie udało się wysłać wiadomości. Spróbujcie za chwilę albo napiszcie na getmarriedpl@gmail.com.', 500); // nie 502 — Cloudflare podmienia treść odpowiedzi 502
   }
   return reply(request, true, 'Dziękujemy! Wiadomość dotarła — odpowiemy najszybciej, jak to możliwe.');
 }

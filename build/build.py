@@ -243,6 +243,19 @@ def business():
     }
 
 
+VIDEO_DATES = json.loads((ROOT / 'build' / 'video_dates.json').read_text()) if (ROOT / 'build' / 'video_dates.json').exists() else {}
+
+
+def upload_date(m):
+    """uploadDate dla VideoObject: pełna data z godziną i strefą (wymóg Google).
+    Źródło: data publikacji na YouTube/Vimeo (build/video_dates.json), awaryjnie data z meta."""
+    v = VIDEO_DATES.get(str(m.get('video') or ''))
+    if v:
+        return v
+    d = m.get('date')
+    return f'{d}T12:00:00+01:00' if d else None
+
+
 def schema(pg, crumbs):
     m, url = pg['meta'], pg['url']
     g = []
@@ -258,7 +271,7 @@ def schema(pg, crumbs):
     if m.get('type') == 'film' and m.get('video'):
         vid, src = m['video'], m.get('video_src', 'youtube')
         g.append({'@type': 'VideoObject', 'name': m.get('h1'), 'description': m.get('description'),
-                  'thumbnailUrl': absimg(m.get('image')), 'uploadDate': m.get('date'),
+                  'thumbnailUrl': absimg(m.get('image')), 'uploadDate': upload_date(m),
                   'embedUrl': f'https://www.youtube.com/embed/{vid}' if src == 'youtube' else f'https://player.vimeo.com/video/{vid}',
                   'publisher': {'@id': SITE + '/#business'}})
     if m.get('faq'):

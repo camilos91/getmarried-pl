@@ -462,6 +462,11 @@ def main():
         shutil.rmtree(OUT)
     shutil.copytree(STATIC, OUT)
     pages = load()
+    for u, pg in pages.items():   # pary filmów PL ↔ EN (meta "pl" na stronie EN) — hreflang i przełącznik języka
+        pl = pg['meta'].get('pl')
+        if pl and pl in pages:
+            PAIRS[pl] = u
+            PAIRS_EN[u] = pl
     urls = []
     for url, pg in pages.items():
         dest = OUT / url.lstrip('/')

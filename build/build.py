@@ -387,7 +387,7 @@ def render(pg, pages):
     if pl_u and PAIRS.get(pl_u) in pages and pl_u in pages:
         alt_links = (f'<link rel="alternate" hreflang="pl" href="{SITE}{pub(pl_u)}"><link rel="alternate" hreflang="en" href="{SITE}{PAIRS[pl_u]}">'
                      f'<link rel="alternate" hreflang="x-default" href="{SITE}{pub(pl_u)}">')
-    robots = 'noindex,follow' if m.get('noindex') else 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'
+    robots = m.get('robots') or 'noindex,follow' if m.get('noindex') else 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'
     preload = f'<link rel="preload" as="image" href="{m["preload"]}" fetchpriority="high">' if m.get('preload') else ''
     head = f'''<!DOCTYPE html>
 <html lang="{lang}">

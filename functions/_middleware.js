@@ -11,6 +11,9 @@ import { REDIRECTS } from '../lib/redirects.js';
 const CANONICAL_HOST = 'www.getmarried.pl';
 const REDIRECT_HOSTS = new Set(['getmarried.pl', 'getmarried-pl.pages.dev']);
 const PREVIEW_SUFFIX = '.getmarried-pl.pages.dev';
+// Prywatne oferty z cenami (linki wysyłane parom): poza indeksem wyszukiwarek, niedostępne dla botów AI.
+const PRIVATE_PAGES = new Set(['/oferta_2027.html', '/oferta_2028.html', '/oferta_film.html']);
+const AI_BOTS = /GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Google-Extended|Applebot-Extended|Bytespider|Amazonbot|meta-externalagent|cohere-ai|YouBot|Diffbot|DuckAssistBot|MistralAI-User/i;
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -61,9 +64,18 @@ export async function onRequest(context) {
     return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
   }
 
+  const isPrivate = PRIVATE_PAGES.has(url.pathname);
+  if (isPrivate && AI_BOTS.test(context.request.headers.get('user-agent') || '')) {
+    return notFound(context, url);
+  }
+
   const res = await route(context, url);
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
   if (host.endsWith(PREVIEW_SUFFIX)) out.headers.set('X-Robots-Tag', 'noindex');
+  if (isPrivate) {
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai');
+    out.headers.set('Cache-Control', 'private, no-cache');
+  }
   return out;
 }

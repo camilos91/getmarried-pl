@@ -1,7 +1,4 @@
 # Stare warianty oferty i cenników -> jedna strona oferty (bez cen)
-/oferta_2027.html    /oferta.html    301
-/oferta_2028.html    /oferta.html    301
-/oferta_film.html    /oferta.html    301
 /oferta_full.html    /oferta.html    301
 /oferta_krotka.html  /oferta.html    301
 /oferta_pelna.html   /oferta.html    301

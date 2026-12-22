@@ -7,6 +7,8 @@ Strona GetMarried — film ślubny, kamerzysta na wesele (Warszawa, Grodzisk Maz
 - `content/` — treść każdej podstrony (fragment HTML; pierwsza linia to metadane JSON: tytuł, opis, typ, data…). Ścieżka pliku = adres URL.
 - `static/` — CSS, JS, obrazy, `robots.txt`, `_headers`, `_redirects` (przekierowania 301 starych adresów).
 - `build/build.py` — generator: składa `content/` + nagłówek/stopkę/schema.org w gotowe strony, tworzy `sitemap.xml`, `_routes.json` i `lib/redirects.js`.
+- `tools/generator/` — generator stron „ręcznych” (pages.py) i wersji EN portfolio; uruchom `python3 tools/generator/pages.py` przed buildem.
+- `CLAUDE.md` — pełny kontekst projektu dla Claude (konta, zasady, stan, otwarte sprawy).
 - `public/` — wynik publikowany przez Cloudflare Pages (katalog wynikowy, build command pusty).
 - `functions/_middleware.js` — domena kanoniczna, przekierowania, adresy `.html`.
 - `functions/api/kontakt.js` — formularz kontaktowy.

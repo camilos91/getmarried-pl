@@ -20,6 +20,7 @@ Strona GetMarried — studio filmów ślubnych (kamerzysta na wesele). Rynki: **
 3. Sprawdź: brak martwych linków wewnętrznych, stare adresy dają 200/301 (`RAPORT-ADRESOW.md`).
 4. Commit, `git push origin main` i `git push origin main:podglad`. Cloudflare wdraża w ~1 min.
 5. Nowe/zmienione adresy: `./indexnow.sh …` + zgłoszenie w GSC.
+6. Folder na komputerze Kamila (Windows, `Documents\getmarried-pl`): po każdej publikacji Claude sam zapisuje tam zmienione pliki, gdy folder jest podłączony do rozmowy (właściciel nie chce robić tego ręcznie). Przed nadpisaniem sprawdzić, czy nie ma tam lokalnych zmian. Źródłem prawdy jest GitHub: pracować na świeżym klonie, nie na tym folderze.
 Kopia robocza jest też na Macu: `~/Documents/Claude-rzeczy/getmarried-pl` (po zmianach `git pull`).
 
 ## Zasady (ustalone z właścicielem — przestrzegać)

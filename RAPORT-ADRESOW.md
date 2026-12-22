@@ -108,7 +108,7 @@ Sprawdzone na https://podglad.getmarried-pl.pages.dev (29.11.2026). 148 starych 
 | https://www.getmarried.pl/fotograf.html | https://www.getmarried.pl/fotograf.html | 200 |
 | https://www.getmarried.pl/google6a795ad066f5cb8b.html | https://www.getmarried.pl/google6a795ad066f5cb8b.html | 200 |
 | https://www.getmarried.pl/oferta.html | https://www.getmarried.pl/oferta.html | 200 |
-| https://www.getmarried.pl/portfolio-vlog.html | https://www.getmarried.pl/portfolio-vlog.html | 200 |
+| https://www.getmarried.pl/portfolio-vlog.html | https://www.getmarried.pl/portfolio.html | 301 → 200 |
 | https://www.getmarried.pl/portfolio.html | https://www.getmarried.pl/portfolio.html | 200 |
 | https://www.getmarried.pl/portfolio/2018/pierwszy-taniec-milanowek.html | https://www.getmarried.pl/portfolio/2018/pierwszy-taniec-milanowek.html | 200 |
 | https://www.getmarried.pl/portfolio/2018/teledysk-slubny-many.html | https://www.getmarried.pl/portfolio/2018/teledysk-slubny-many.html | 200 |

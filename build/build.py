@@ -439,6 +439,20 @@ def cta_block(lang):
             '<a class="btn" href="/contact.html#formularz">Sprawdź termin</a></div></section>')
 
 
+LASTMOD = ROOT / 'build' / 'lastmod.json'
+
+
+def fingerprint(page):
+    """Skrót widocznej treści strony: tytuł, opis, tekst, linki i filmy z <main>.
+    Bez nagłówka, stopki, wersji CSS/JS i formatu zdjęć — ich zmiana nie jest aktualizacją treści."""
+    meta = re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>', page, re.S)
+    main = re.search(r'<main.*?</main>', page, re.S)
+    main = main.group(0) if main else ''
+    attrs = re.findall(r'(?:href|data-id)="([^"]*)"', main)
+    text = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', main)).split())
+    return hashlib.md5('\n'.join(meta + attrs + [text]).encode('utf-8')).hexdigest()[:12]
+
+
 def write_redirects_and_routes():
     rules = {}
     for line in (STATIC / '_redirects').read_text(encoding='utf-8').splitlines():
@@ -468,17 +482,23 @@ def main():
             PAIRS[pl] = u
             PAIRS_EN[u] = pl
     urls = []
+    old = json.loads(LASTMOD.read_text(encoding='utf-8')) if LASTMOD.exists() else {}
+    new = {}
     for url, pg in pages.items():
         dest = OUT / url.lstrip('/')
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(webpify(render(pg, pages)), encoding='utf-8')
+        page = webpify(render(pg, pages))
+        dest.write_text(page, encoding='utf-8')
         if not pg['meta'].get('noindex'):
-            urls.append((url, pg['meta'].get('date') or TODAY, pg['meta'].get('priority')))
+            h = fingerprint(page)   # lastmod zmienia się tylko razem z treścią strony
+            new[url] = old[url] if old.get(url, {}).get('hash') == h else {'hash': h, 'date': TODAY}
+            urls.append((url, new[url]['date'], pg['meta'].get('priority')))
+    LASTMOD.write_text(json.dumps(new, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     # sitemap
     rows = []
     for url, lm, pr in sorted(urls, key=lambda x: (x[0] != '/index.html', x[0])):
         loc = canonical(url)
-        rows.append(f'<url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>' + (f'<priority>{pr}</priority>' if pr else '') + '</url>')
+        rows.append(f'<url><loc>{loc}</loc><lastmod>{lm}</lastmod>' + (f'<priority>{pr}</priority>' if pr else '') + '</url>')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + '\n'.join(rows) + '\n</urlset>\n', encoding='utf-8')
     n = write_redirects_and_routes()

@@ -36,15 +36,17 @@ Kopia robocza jest też na Macu: `~/Documents/Claude-rzeczy/getmarried-pl` (po z
 - Przed nieodwracalnymi działaniami (usuwanie, zmiany DNS/poczty, zmiany w wizytówce) — zapytać właściciela.
 
 ## Stan na 22.12.2026 — co zrobione
-- Nowa strona na Cloudflare Pages, 184 strony, wszystkie stare adresy sprawdzone (200/301), 0 martwych linków.
+- Nowa strona na Cloudflare Pages, 183 strony, wszystkie stare adresy sprawdzone (200/301), 0 martwych linków.
 - Schema.org: LocalBusiness, Service, FAQPage, BlogPosting, VideoObject (uploadDate z godziną i strefą — `build/video_dates.json`), BreadcrumbList; hreflang PL↔EN; `llms.txt`; boty AI dopuszczone w `robots.txt`.
 - Obrazy WebP; blog (49 wpisów) po korekcie SEO i linkowania; strony miast z TL;DR i FAQ.
 - Wersja EN: strony usługowe + pełne portfolio (50 filmów, pary hreflang przez pole `"pl"` w metadanych stron EN).
 - Formularz wysyła maile przez Cloudflare Email Service (Turnstile + honeypot), komunikaty PL/EN.
+- Tabela porównania pakietów na `/oferta.html` i `/en/pricing.html` (bez cen; `pkg_table` w `pages.py`, wartości z list `PKGS` / `EN_NAMES`).
+- `/portfolio-vlog.html` → 301 na `/portfolio.html`.
+- Sitemap: `lastmod` to data ostatniej zmiany treści strony (`build/lastmod.json`, tworzony przez build — commitować razem z `public/`).
 - GSC: zgłoszone filmy z portfolio; błąd „Pliki wideo – uporządkowane dane” poprawiony (warto kliknąć „Sprawdź poprawkę” w raporcie, jeśli jeszcze nie).
 
 ## Otwarte decyzje / pomysły (z raportu „co dalej”)
-- Strona `/portfolio-vlog.html`: noindex / przekierowanie / zostawić.
 - Linki do polecanych fotografów na `/fotograf.html`.
 - Bogatsze opisy starszych filmów w portfolio.
-- Tabela porównania pakietów (bez cen) i poradnik HowTo.
+- Poradnik krok po kroku (np. jak wybrać kamerzystę na wesele).

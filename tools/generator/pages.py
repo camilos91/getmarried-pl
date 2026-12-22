@@ -51,6 +51,32 @@ def pkg_cards(cta_href='/contact.html#formularz', cta='Zapytaj o termin', lang='
     return '<div class="cols4">' + ''.join(out) + '</div>'
 
 
+
+# Tabela porównania pakietów (bez cen). Wartości wynikają z list w PKGS / EN_NAMES — zmiana pakietu zmienia też tabelę.
+CMP_PL = {'id': 'porownanie', 'h': 'Porównanie pakietów', 'cap': 'Cztery pakiety filmu ślubnego GetMarried — co zawiera każdy z nich', 'col': 'Co zawiera pakiet',
+          'yes': 'Tak', 'no': 'Nie', 'opt': 'Do dodania', 'len': 'Długość filmu', 'ops': 'Operatorzy',
+          'rows': [('Teledysk ślubny', 'Teledysk (trailer)'), ('Plener', 'Plener'), ('Wywiady z gośćmi', 'Wywiady z gośćmi'), ('Ujęcia z drona', 'Dron'), ('Film na pendrive', 'Film na USB')],
+          'drone': 'Dron', 'k4': 'Nagranie w 4K'}
+CMP_EN = {'id': 'compare', 'h': 'Compare the packages', 'cap': 'The four GetMarried wedding film packages — what each one includes', 'col': 'What is included',
+          'yes': 'Yes', 'no': 'No', 'opt': 'Can be added', 'len': 'Film length', 'ops': 'Videographers',
+          'rows': [('Highlight film', 'Highlight film'), ('Outdoor session', 'Outdoor session'), ('Guest interviews', 'Guest interviews'), ('Drone shots', 'Drone'), ('Film on a USB drive', 'Film on USB')],
+          'drone': 'Drone', 'k4': 'Filmed in 4K'}
+
+
+def pkg_table(t, pkgs):
+    """pkgs: [(nazwa, pozycje, opis)] — pozycja 0 to długość filmu, pozycja 1 to liczba operatorów."""
+    length = lambda x: x.replace('-minute film', ' min').replace('Film ', '').replace('minut', 'min')
+    rows = [(t['len'], [length(p[1][0]) for p in pkgs]), (t['ops'], [p[1][1].split()[0] for p in pkgs])]
+    for label, key in t['rows']:
+        rows.append((label, [t['yes'] if key in p[1] else t['opt'] if key == t['drone'] else t['no'] for p in pkgs]))
+    rows.append((t['k4'], [t['yes']] * len(pkgs)))
+    cls = {t['no']: ' class="no"', t['opt']: ' class="opt"'}
+    head = ''.join(f'<th scope="col">{p[0]}</th>' for p in pkgs)
+    body = ''.join(f'<tr><th scope="row">{l}</th>' + ''.join(f'<td{cls.get(v, "")}>{v}</td>' for v in vs) + '</tr>' for l, vs in rows)
+    return (f'<h2 class="center" id="{t["id"]}">{t["h"]}</h2><div class="cmp" role="region" aria-labelledby="{t["id"]}" tabindex="0"><table><caption>{t["cap"]}</caption>'
+            f'<thead><tr><th scope="col">{t["col"]}</th>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+
+
 REVIEWS = [
     ('Anna J.', 'Efekty zarówno z sesji narzeczeńskiej jak i najważniejszego dnia naszego życia przerosły nasze najśmielsze oczekiwania!'),
     ('Grzegorz M.', 'Filmem oraz teledyskiem, które otrzymaliśmy, również jesteśmy zachwyceni - są dynamiczne, sugestie muzyki sprawdziły się świetnie, a pomimo ponad 200 gości, udało się uchwycić wszystkich.'),
@@ -134,7 +160,7 @@ def oferta(url='/oferta.html', label='Oferta 2027', prices=None):
 <h1>Film ślubny — <em>4 pakiety</em></h1>
 <p class="lead">Każdy pakiet to cały dzień pracy. Filmujemy w 4K, na aparatach bezlusterkowych, z gimbalami i statywami. {'' if prices else 'Ceny podajemy indywidualnie — napiszcie datę i miejsce ślubu, a przygotujemy ofertę.'}</p>
 </div></section>
-<section class="sec" style="padding-top:24px"><div class="wrap"><div class="narrow" style="margin:0 auto">{tldr(TL)}</div>{pkg_cards(prices=prices)}</div></section>
+<section class="sec" style="padding-top:24px"><div class="wrap"><div class="narrow" style="margin:0 auto">{tldr(TL) if prices else tldr(TL, ('2026-12-22', 'grudzień 2026'))}</div>{pkg_cards(prices=prices)}</div></section>{'' if prices else '<section class="sec"><div class="wrap">' + pkg_table(CMP_PL, [p[1:] for p in PKGS]) + '</div></section>'}
 
 <section class="sec" id="teledysk"><div class="wrap split">
 <img src="/portfolio/images/2019/teledysk-zagroda-lesna.jpg" alt="Para młoda w objęciach — kadr z teledysku ślubnego" loading="lazy" width="1600" height="900">
@@ -236,11 +262,11 @@ def contact():
       '<p class="lead">Strona mogła zmienić adres. Zacznijcie od <a class="link" href="/">strony głównej</a>, <a class="link" href="/portfolio.html">portfolio</a> lub <a class="link" href="/blog.html">bloga</a>.</p>')
 
 
-UPD = '<p class="upd">Aktualizacja: <time datetime="2026-11-29">listopad 2026</time> · Treść: <a href="/o-nas.html">Kamil, GetMarried</a></p>'
+UPD = '<p class="upd">Aktualizacja: <time datetime="{upd[0]}">{upd[1]}</time> · Treść: <a href="/o-nas.html">Kamil, GetMarried</a></p>'
 
 
-def tldr(points):
-    return '<div class="tldr"><span class="label">W skrócie</span><ul>' + ''.join(f'<li>{p}</li>' for p in points) + '</ul>' + UPD + '</div>\n'
+def tldr(points, upd=('2026-11-29', 'listopad 2026')):
+    return '<div class="tldr"><span class="label">W skrócie</span><ul>' + ''.join(f'<li>{p}</li>' for p in points) + '</ul>' + UPD.format(upd=upd) + '</div>\n'
 
 
 def faq_html(items, h='Najczęstsze pytania'):
@@ -381,11 +407,11 @@ FORM_EN = '''<form class="form" name="kontakt" method="POST" action="/api/kontak
 <p class="wide form-msg" role="status" aria-live="polite"></p>
 </form>'''
 
-UPD_EN = '<p class="upd">Updated: <time datetime="2026-11-29">November 2026</time> · Text: <a href="/en/about.html">Kamil Dziarczykowski, GetMarried</a></p>'
+UPD_EN = '<p class="upd">Updated: <time datetime="{upd[0]}">{upd[1]}</time> · Text: <a href="/en/about.html">Kamil Dziarczykowski, GetMarried</a></p>'
 
 
-def tldr_en(points):
-    return '<div class="tldr"><span class="label">In short</span><ul>' + ''.join(f'<li>{p}</li>' for p in points) + '</ul>' + UPD_EN + '</div>\n'
+def tldr_en(points, upd=('2026-11-29', 'November 2026')):
+    return '<div class="tldr"><span class="label">In short</span><ul>' + ''.join(f'<li>{p}</li>' for p in points) + '</ul>' + UPD_EN.format(upd=upd) + '</div>\n'
 
 
 def faq_html_en(items, h='Frequently asked questions'):
@@ -453,8 +479,9 @@ def english():
       '<div class="narrow" style="margin:0 auto">' + tldr_en([
           'Four wedding film packages: Intimate (approx. 20 min), Classic (approx. 30 min), Feature (approx. 40 min, drone) and Cinema (approx. 50 min, drone).',
           'Every package includes a highlight film, an outdoor session and the film on a USB drive; guest interviews from the Classic package up.',
-          'We film mainly in Warsaw, Grodzisk Mazowiecki and Łódź — and across Poland. Prices are quoted individually.']) + '</div>'
+          'We film mainly in Warsaw, Grodzisk Mazowiecki and Łódź — and across Poland. Prices are quoted individually.'], ('2026-12-22', 'December 2026')) + '</div>'
       + pkg_cards('/en/contact.html', 'Ask for a quote', 'en', EN_NAMES)
+      + '<div style="margin-top:88px">' + pkg_table(CMP_EN, EN_NAMES) + '</div>'
       + '<div class="narrow prose" style="margin:64px auto 0">' + faq_html_en(fo) + '</div>')
 
     contact = f'''
